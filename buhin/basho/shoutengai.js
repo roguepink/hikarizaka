@@ -126,6 +126,7 @@
   function sprTooriYuka(g, w, h, v) {
     var R = HZ.rand(120 + v * 17), i, M = 24;
     g.clearRect(0, 0, w, h);
+    if (window.HZ_YUKA_SUKKIRI) return;
     for (i = 0; i < 70; i++) { var c = R() < 0.5 ? [226, 200, 172] : (R() < 0.5 ? [168, 112, 86] : [204, 150, 112]); g.fillStyle = 'rgb(' + c.join(',') + ')'; g.fillRect((R() * (w - 6)) | 0, (R() * (h - 3)) | 0, 5 + ((R() * 3) | 0), 2.4 + ((R() * 2) | 0)); }
     var P1 = v === 1 ? [0.9, 2.4, 1.9, 1.3] : [3.0, 7.6, 1.6, 1.5], P2 = v === 1 ? [3.6, 8.9, 1.3, 1.0] : [0.8, 10.2, 1.2, 0.9];
     [P1, P2].forEach(function (q, j) {

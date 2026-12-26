@@ -129,7 +129,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   <button type="button" id="tkMenu">🎬 アニメの作り方を見る</button>
   <div><h3>行き先(さわると、そこへ飛びます)</h3><div class="row" id="spots"></div></div>
   <div><h3>時間</h3><div class="row" data-group="time"></div></div>
-  <div><h3>空の天気</h3><div class="row" data-group="tenki"></div></div>
+  <div><h3>空の天気</h3><div class="row" data-group="tenki"></div><div class="row" style="margin-top:8px"><button type="button" id="yukiBtn" aria-pressed="false">❄ 雪をふらせる</button></div></div>
   <div><h3>見かた</h3><div class="row" data-group="view">
     <button type="button" data-view="walk">歩く</button><button type="button" data-view="sky">空から見る</button>
   </div></div>
@@ -191,8 +191,8 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
 <div id="fallback" hidden><p id="fallbackMsg">この端末では 3D を表示できませんでした。</p></div>
 <script>
-window.HZ_KAWARI = 'nenmatsu';
-window.HZ_SORA_E = { asa: 'asa', hiru: 'usugumo_hiru', yuugata: 'yuugata', tasogare: 'tasogare' };   // 時間ごとの空の絵
+window.HZ_KAWARI = 'nenmatsu'; window.HZ_MOJI_ZENBU = true; window.HZ_YUKA_SUKKIRI = true;
+window.HZ_SORA_E = { asa: 'asa', hiru: 'usugumo_hiru', yuugata: 'yuugata', tasogare: 'tasogare', yoru: 'seiten_yoru' };   // 時間ごとの空の絵
 (function () {
   var j = document.getElementById('startJinja');
   var t = setInterval(function () {
@@ -246,5 +246,6 @@ window.HZ_SORA_E = { asa: 'asa', hiru: 'usugumo_hiru', yuugata: 'yuugata', tasog
 <script src="hikarizaka_aruku.js"></script>
 <script src="hikarizaka_chizu.js"></script>
 <script src="hikarizaka.js"></script>
+<script src="ugoki.js"></script>
 </body>
 </html>

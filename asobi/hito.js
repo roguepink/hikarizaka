@@ -70,9 +70,9 @@
       else { Lp = V(D.SH + 0.03, D.HIP + 0.02 * s, 0.05); Rp = V(-D.SH - 0.03, D.HIP + 0.02 * s, 0.05); }
       var l = null, r = null, best = 9;
       if (tip) {
-        [[-0.085, 0.13, 0.17], [-0.12, 0.10, 0.2], [-0.14, 0.05, 0.17], [-0.16, 0.12, 0.12], [-0.12, 0.2, 0.22]].forEach(function (c) { var r1 = teSagasu(T, B, -1, V(c[0] * s, D.HIP + c[1] * s, c[2] * s)), d1 = tip.clone().sub(r1.te).normalize(); [0.16, 0.2, 0.25, 0.3].forEach(function (q) { var l1 = teSagasu(T, B, 1, r1.te.clone().addScaledVector(d1, q * s)), e = l1.zure + (q < 0.2 ? 0.006 : 0); if (e < best) { best = e; l = l1; r = r1; } }); });
+        [[-0.085, 0.13, 0.17], [-0.12, 0.10, 0.2], [-0.14, 0.05, 0.17], [-0.16, 0.12, 0.12], [-0.12, 0.2, 0.22], [-0.05, 0.16, 0.24], [-0.02, 0.1, 0.2], [-0.04, 0.04, 0.24], [-0.18, 0.18, 0.05], [-0.2, 0.08, 0.02], [0.02, 0.2, 0.26], [-0.06, 0.26, 0.28], [-0.16, 0.0, 0.05]].forEach(function (c) { if (best < 0.022) return; var r1 = teSagasu(T, B, -1, V(c[0] * s, D.HIP + c[1] * s, c[2] * s)), d1 = tip.clone().sub(r1.te).normalize(); [0.16, 0.2, 0.25, 0.3, 0.13, 0.36].forEach(function (q) { if (best < 0.022) return; var l1 = teSagasu(T, B, 1, r1.te.clone().addScaledVector(d1, q * s)), e = l1.zure + (q < 0.2 ? 0.006 : 0); if (e < best) { best = e; l = l1; r = r1; } }); });
         r.zure = 0;
-      } else { l = teSagasu(T, B, 1, Lp); r = teSagasu(T, B, -1, Rp); }
+      } else { [0, 0.04, 0.08, -0.05, 0.12].forEach(function (o) { var kz = sh === '手をかざす'; if (l && (!kz || Math.max(l.zure, r.zure) < 0.025)) return; var up = V(0, o * s, -Math.abs(o) * 0.6 * s), l2 = teSagasu(T, B, 1, Lp.clone().add(up)), r2 = teSagasu(T, B, -1, Rp.clone().add(up)); if (!l || Math.max(l2.zure, r2.zure) < Math.max(l.zure, r.zure)) { l = l2; r = r2; } }); }
       A2.POSES.__hz = { lean: 0, tilt: h['首'] || 0, arm: [l.arm, r.arm] }; var g; try { g = A2.pose(T, B, '__hz'); } finally { delete A2.POSES.__hz; }
       var P = g.attributes.position.array, N = g.attributes.normal.array, C = g.attributes.color.array, K = g.attributes.aP.array, n = K.length, k;
       for (k = 0; k < n; k++) { pos.push(P[k * 3], P[k * 3 + 1], P[k * 3 + 2]); nor.push(N[k * 3], N[k * 3 + 1], N[k * 3 + 2], id); colr.push(C[k * 3], C[k * 3 + 1], C[k * 3 + 2], K[k] === 7 ? 7 : 0); }

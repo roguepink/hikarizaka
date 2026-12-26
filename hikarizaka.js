@@ -1048,6 +1048,7 @@
     });
   }
   window.HZ_API = {
+    butai: function () { return { scene: scene, camera: camera, jikan: function () { return nowTime; }, naka: function () { return !!okunaiNow; }, hosokasa: function () { return renderer.domElement.height; }, kaku: function () { dirty = true; } }; },
     karusa: function () { return { saikomaka: renderer.getPixelRatio(), dan: KM.dan }; },
     show: show,
     tenki: function (tk) { return tk ? eTenkiSet(tk) : eTenki; },

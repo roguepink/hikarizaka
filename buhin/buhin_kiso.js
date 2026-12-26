@@ -326,6 +326,7 @@
     }
     var W = 2048, P = pack(W);
     if (P.afure.length) { W = 4096; P = pack(W); }
+    if (P.afure.length && window.HZ_MOJI_ZENBU) { var moto = items.map(function (it) { return [it.w, it.h]; }); for (var k = 0.96; k > 0.6 && P.afure.length; k -= 0.04) { items.forEach(function (it, i) { it.w = Math.round(moto[i][0] * k); it.h = Math.round(moto[i][1] * k); }); P = pack(W); } MJ.chiisaku = k + 0.04; }
     var H = 256; while (H < P.used) H *= 2; H = Math.min(H, W);
     var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     var g = cv.getContext('2d');
