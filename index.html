@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>30円の先生 オープンセット｜年末年始とくべつ版</title>
+<meta name="description" content="アニメ「30円の先生」の舞台、ひかり坂の町の中を歩けます。年末年始の飾りつけの とくべつ版。スマホでも パソコンでも。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="30円の先生 オープンセットに入れます(年末年始とくべつ版)">
+<meta property="og:description" content="アニメの舞台「ひかり坂」の町を、ひとりで のんびり歩けます。初詣も できます。">
+<meta property="og:url" content="https://roguepink.github.io/hikarizaka/">
+<meta property="og:image" content="https://roguepink.github.io/hikarizaka/ogp.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b1024">
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0b1024; --panel: rgba(11,16,36,.78); --panel-solid: #121a36; --line: rgba(227,194,122,.45);
+  --fg: #f3ecda; --soft: #c8c0aa; --gold: #e3c27a; --pink: #ff5aa5;
+  --mincho: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+  --gothic: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', system-ui, sans-serif;
+  --latin: Didot, 'Bodoni 72', 'Times New Roman', serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0b1024; --fg: #f3ecda; } }
+:root[data-theme="dark"] { --bg: #0b1024; --fg: #f3ecda; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font-family: var(--gothic); overflow: hidden; overscroll-behavior: none; }
+#app { position: fixed; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
+#app canvas { display: block; width: 100%; height: 100%; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.glass { background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+
+
+#top { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+  padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); pointer-events: none; }
+#place { pointer-events: none; border-radius: 12px; padding: 7px 12px 8px; max-width: 62vw; }
+#place small { display: block; font-family: var(--latin); letter-spacing: .28em; font-size: 10px; color: var(--gold); }
+#place b { font-family: var(--mincho); font-size: 16px; font-weight: 700; letter-spacing: .06em; }
+#menuBtn { pointer-events: auto; border-radius: 999px; padding: 9px 15px; font-size: 14px; font-weight: 700; color: var(--gold); }
+
+#menu { position: absolute; z-index: 6; right: max(12px, env(safe-area-inset-right)); top: calc(max(10px, env(safe-area-inset-top)) + 48px);
+  width: min(340px, calc(100vw - 24px)); max-height: calc(100% - 140px); overflow-y: auto; border-radius: 16px; padding: 12px 14px 14px; display: grid; gap: 12px; }
+#menu h3 { margin: 0 0 6px; font-size: 12px; color: var(--soft); font-weight: 500; letter-spacing: .08em; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; }
+.row button { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 7px 12px; font-size: 13.5px; }
+.row button[aria-pressed="true"] { background: var(--gold); color: #1a1408; border-color: var(--gold); font-weight: 700; }
+#menu p { margin: 0; font-size: 12px; line-height: 1.7; color: var(--soft); }
+
+#pad { position: absolute; left: max(16px, env(safe-area-inset-left)); bottom: max(18px, env(safe-area-inset-bottom)); display: grid; gap: 8px; justify-items: center; }
+#stick { width: 118px; height: 118px; border-radius: 50%; display: grid; place-items: center; touch-action: none; }
+#knob { width: 46px; height: 46px; border-radius: 50%; background: var(--gold); box-shadow: 0 2px 10px rgba(0,0,0,.5); pointer-events: none; }
+#runBtn { border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 700; }
+#runBtn[aria-pressed="true"] { background: var(--pink); border-color: var(--pink); color: #fff; }
+
+#mini { position: absolute; right: max(12px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); border-radius: 12px; overflow: hidden; width: 168px; height: 124px; }
+#mini canvas { width: 100%; height: 100%; }
+#hint { position: absolute; left: 50%; bottom: max(150px, calc(env(safe-area-inset-bottom) + 150px)); transform: translateX(-50%); border-radius: 999px;
+  padding: 7px 14px; font-size: 13px; white-space: nowrap; pointer-events: none; transition: opacity .5s; }
+
+#intro { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; background: radial-gradient(ellipse at 50% 60%, rgba(11,16,36,.55), rgba(5,8,18,.88)); }
+#intro .card { width: min(420px, 100%); border-radius: 20px; padding: 26px 22px 22px; text-align: center; display: grid; gap: 12px; }
+#intro .eyebrow { font-family: var(--latin); letter-spacing: .34em; font-size: 12px; color: var(--gold); }
+#intro h1 { margin: 0; font-family: var(--mincho); font-size: 24px; letter-spacing: .12em; }
+#intro p { margin: 0; font-size: 14px; line-height: 1.85; color: var(--soft); text-wrap: pretty; }
+#start { margin-top: 6px; border: 0; border-radius: 999px; padding: 13px 20px; font-size: 16px; font-weight: 700; background: var(--gold); color: #1a1408; }
+#start:disabled { opacity: .55; }
+#status { font-size: 12px; color: var(--soft); min-height: 1.4em; }
+#fallback { position: absolute; inset: 0; background: var(--bg); display: grid; place-items: center; padding: 16px; overflow: auto; }
+#fallback p { text-align: center; color: var(--soft); font-size: 14px; }
+body.photo #top, body.photo #pad, body.photo #mini, body.photo #menu { display: none !important; }
+button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* 年末年始とくべつ版(2026-12-26) */
+#place small { letter-spacing: .12em; font-family: var(--gothic); font-weight: 700; }
+#intro { background: linear-gradient(180deg, rgba(9,16,44,.72), rgba(34,14,26,.82)); padding: max(16px, env(safe-area-inset-top)) 18px max(16px, env(safe-area-inset-bottom)); overflow-y: auto; }
+#intro .card { background: rgba(14,20,46,.9); border: 2px solid var(--gold); padding: 22px 20px 20px; gap: 10px; }
+#intro .eyebrow { font-family: var(--gothic); letter-spacing: .16em; font-weight: 700; font-size: 13px; }
+#intro h1 { font-size: 27px; line-height: 1.35; letter-spacing: .06em; }
+#intro .obi { justify-self: center; background: #b5382a; color: #fff; border-radius: 999px; padding: 5px 16px; font-size: 13px; font-weight: 700; letter-spacing: .08em; }
+#intro p { color: #ece4cf; }
+#intro p span { display: inline-block; }
+#intro ul { list-style: none; margin: 2px 0; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.07); display: grid; gap: 6px; text-align: left; font-size: 14px; line-height: 1.6; }
+#intro li { display: grid; grid-template-columns: 26px 1fr; }
+#start, #startJinja { min-height: 52px; font-size: 17px; }
+#startJinja { border: 2px solid #f7e2ae; border-radius: 999px; background: #b5382a; color: #fff; font-weight: 700; }
+#startJinja:disabled { opacity: .55; }
+.hp { color: var(--gold); font-size: 13px; }
+@media (max-width: 340px) { #intro ul { font-size: 13px; padding: 8px; } #intro .card { padding: 14px 14px; gap: 7px; } #intro h1 { font-size: 23px; } }
+#tkBtn { min-height: 48px; border: 1px solid var(--gold); border-radius: 999px; background: transparent; color: var(--gold); font-weight: 700; font-size: 16px; }
+#menu #tkMenu { min-height: 46px; border-radius: 14px; background: var(--gold); color: #1a1430; font-weight: 700; width: 100%; }
+#tk { position: fixed; inset: 0; z-index: 60; background: #fff8e9; color: #33281c; overflow-y: auto; -webkit-overflow-scrolling: touch; font-family: var(--gothic); }
+#tk[hidden] { display: none; }
+#tk .naka { max-width: 560px; margin: 0 auto; padding: max(18px, env(safe-area-inset-top)) 18px 110px; }
+#tk h2 { font-size: 24px; line-height: 1.45; margin: 6px 0 8px; }
+#tk h3 { font-size: 19px; margin: 34px 0 10px; }
+#tk p { font-size: 16px; line-height: 1.85; margin: 0 0 12px; }
+#tk .kan { display: inline-block; background: #b5382a; color: #fff; border-radius: 999px; padding: 4px 14px; font-size: 13px; font-weight: 700; }
+#hikaku { position: relative; width: min(100%, 420px); margin: 10px auto 0; aspect-ratio: 600 / 1018; max-height: 74vh; border-radius: 16px; overflow: hidden; background: #d9cdb6; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+#hikaku img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
+#hkUe { clip-path: inset(0 0 0 var(--x, 50%)); -webkit-clip-path: inset(0 0 0 var(--x, 50%)); }
+#hkSen { position: absolute; top: 0; bottom: 0; left: var(--x, 50%); width: 4px; margin-left: -2px; background: #fff; pointer-events: none; }
+#hkSen::after { content: '◀ ▶'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #fff; color: #33281c; border-radius: 999px; padding: 10px 9px; font-size: 13px; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+#hikaku .na { position: absolute; bottom: 10px; background: rgba(20,14,8,.78); color: #fff; font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 999px; pointer-events: none; }
+#hkRange { width: min(100%, 420px); display: block; margin: 12px auto 4px; height: 32px; accent-color: #b5382a; }
+#hkMei { text-align: center; font-weight: 700; }
+#hkEra { display: flex; gap: 8px; overflow-x: auto; padding: 6px 0 10px; }
+#hkEra button { flex: 0 0 auto; min-height: 44px; padding: 8px 14px; border-radius: 999px; border: 2px solid #d8c5a0; background: #fff; color: #33281c; font-size: 14px; font-weight: 700; }
+#hkEra button.on { background: #33281c; color: #fff; border-color: #33281c; }
+#hkIku { display: block; margin: 4px auto 0; min-height: 50px; padding: 10px 24px; border: 0; border-radius: 999px; background: #b5382a; color: #fff; font-weight: 700; font-size: 16px; }
+#tk ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+#tk li { background: #fff; border-radius: 16px; padding: 14px 16px 6px; display: grid; grid-template-columns: 40px 1fr; gap: 0 10px; }
+#tk li b { font-size: 17px; line-height: 1.5; align-self: center; }
+#tk li i { font-style: normal; width: 36px; height: 36px; border-radius: 50%; background: #ffd873; display: grid; place-items: center; font-weight: 700; }
+#tk li p { grid-column: 1 / 3; margin-top: 6px; }
+#tkTojiru { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); min-height: 52px; padding: 10px 30px; border: 0; border-radius: 999px; background: #33281c; color: #fff; font-weight: 700; font-size: 16px; box-shadow: 0 4px 14px rgba(0,0,0,.35); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="app" aria-label="ひかり坂の町を歩く 3D"></div>
+
+<div id="top">
+  <div id="place" class="glass"><small>30円の先生 オープンセット</small><b id="placeName">ひかり坂</b></div>
+  <button id="menuBtn" class="glass" type="button" aria-expanded="false" aria-controls="menu">メニュー</button>
+</div>
+
+<div id="menu" class="glass" hidden>
+  <button type="button" id="tkMenu">🎬 アニメの作り方を見る</button>
+  <div><h3>行き先(さわると、そこへ飛びます)</h3><div class="row" id="spots"></div></div>
+  <div><h3>時間</h3><div class="row" data-group="time"></div></div>
+  <div><h3>空の天気</h3><div class="row" data-group="tenki"></div></div>
+  <div><h3>見かた</h3><div class="row" data-group="view">
+    <button type="button" data-view="walk">歩く</button><button type="button" data-view="sky">空から見る</button>
+  </div></div>
+  <div><h3>写真</h3><div class="row"><button type="button" id="photoBtn">ボタンを消す(写真用)</button></div></div>
+  <p>右下の地図をさわっても、その場所へ飛べます。<br>道は速く、お店や部屋の中は ゆっくり歩きます。</p>
+  <p><a class="hp" href="https://www.roguepink.com/#anime-30en">アニメ「30円の先生」を見る(ホームページ)</a></p>
+</div>
+
+<div id="pad">
+  <button id="runBtn" class="glass" type="button" aria-pressed="false">はしる</button>
+  <div id="stick" class="glass" aria-label="歩くスティック"><div id="knob"></div></div>
+</div>
+<div id="mini" class="glass" aria-label="小さい地図(さわるとそこへ飛ぶ)"><canvas id="miniCv" width="336" height="248"></canvas></div>
+<div id="hint" class="glass" hidden></div>
+
+<div id="intro">
+  <div class="card glass">
+    <div class="eyebrow">30円の先生</div>
+    <h1>オープンセット<br>ひかり坂の町</h1>
+    <div class="obi">🎍 年末年始 とくべつ版</div>
+    <p><span>アニメの舞台の町を、</span><span>ひとりで のんびり歩けます。</span></p>
+    <ul>
+      <li><span>👆</span><span>行きたい所を <b>トンと押す</b>と 歩きます</span></li>
+      <li><span>🕹</span><span>左下の まるでも 歩けます</span></li>
+      <li><span>👀</span><span>画面を なぞると 見まわせます</span></li>
+    </ul>
+    <button id="start" type="button" disabled>町を歩く</button>
+    <button id="startJinja" type="button" disabled>⛩ 初詣に行く</button>
+    <button id="tkBtn" type="button">🎬 アニメの作り方を見る</button>
+    <div id="status" role="status">準備しています…</div>
+  </div>
+</div>
+
+<div id="tk" role="dialog" aria-label="アニメの作り方" hidden>
+  <div class="naka">
+    <span class="kan">🎬 30円の先生の作り方</span>
+    <h2>物語を考えて、町を建てて、<br>それから絵にしています。</h2>
+    <p>まん中の線を、左右に動かしてみてください。左が町のセット、右がアニメの絵です。机や窓は、セットの場所に合わせて描いています。</p>
+    <div id="hkEra" role="group" aria-label="場面をえらぶ"></div>
+    <div id="hikaku"><img id="hkSita" alt="町のセット"><img id="hkUe" alt="できあがったアニメの絵"><div id="hkSen"></div><span class="na" style="left:10px">セット</span><span class="na" style="right:10px">できた絵</span></div>
+    <input id="hkRange" type="range" min="0" max="100" value="50" aria-label="セットと絵を見くらべる線">
+    <p id="hkMei"></p>
+    <button type="button" id="hkIku">🚶 このセットの中に入る</button>
+    <h3>1話ができるまで</h3>
+    <ol>
+      <li><i>1</i><b>物語を、1から考える</b><p>だれが、どこで、何に困るのか。1話だけで終わらせず、先の話がどうなっていくかまで考えながら、台本にしています。</p></li>
+      <li><i>2</i><b>町を、まるごと建てる</b><p>学校、商店街、駅、港、嵐くんの家の中まで、3Dで作っています。いま歩いているこの町が、それです。</p></li>
+      <li><i>3</i><b>カメラの場所を決める</b><p>町の中に立って、どこから、どの高さで写すかを決めます。朝か夕方か、光も合わせます。</p></li>
+      <li><i>4</i><b>セットを見本に、絵にする</b><p>写したセットを見本にして、AI といっしょに、人物のいる絵に仕上げます。</p></li>
+      <li><i>5</i><b>重ねて、確かめる</b><p>できた絵をセットに重ねて、机や窓の場所を見くらべます。大きくずれていたら、作り直しです。</p></li>
+      <li><i>6</i><b>動かして、声と音をつける</b><p>絵を動かして、声、音楽、町の音を重ねると、1話になります。</p></li>
+    </ol>
+    <h3>同じ町だから、どこから写しても</h3>
+    <p>パン屋さんの場所も、嵐くんの家の窓から見える海も、いつも同じです。角度が変わっても、町は変わりません。</p>
+    <p><a href="https://www.roguepink.com/#anime-30en" style="color:#b5382a;font-weight:700">できあがったアニメを見る(ホームページ)</a></p>
+  </div>
+  <button type="button" id="tkTojiru">町にもどる</button>
+</div>
+
+<div id="fallback" hidden><p id="fallbackMsg">この端末では 3D を表示できませんでした。</p></div>
+<script>
+window.HZ_KAWARI = 'nenmatsu';
+window.HZ_SORA_E = { asa: 'asa', hiru: 'usugumo_hiru', yuugata: 'yuugata', tasogare: 'tasogare' };   // 時間ごとの空の絵
+(function () {
+  var j = document.getElementById('startJinja');
+  var t = setInterval(function () {
+    if (!(window.HZ && window.HZ.asobi && window.HZ.asobi.ready)) return;
+    clearInterval(t); j.disabled = false;
+  }, 300);
+  // アニメの作り方(セットと できた絵の見くらべ)。絵は 開いたときだけ読む
+  var BA = [['ima', '第3話 夜の居間', 'ie_shokutaku_yoru', 'yoru'], ['regi', '第4話 パン屋さん', 'bakery_regi', 'yuugata'], ['mise', '第5話 お店の前', 'bakery_mae', 'tasogare'], ['nidan', '第3話 二段ベッド', 'ie_nidan', 'yoru'], ['uriba', '第4話 売り場', 'bakery_oku', 'yuugata'], ['oku', '第4話 店の奥へ', 'bakery_uriba', 'yuugata'], ['genkan', '第3話 お父さんの帰り', 'ie_genkan_gyaku', 'yoru']];
+  var $ = function (i) { return document.getElementById(i); }, tk = $('tk'), ima = null;
+  function sen(v) { v = Math.max(0, Math.min(100, v)); $('hikaku').style.setProperty('--x', v + '%'); $('hkRange').value = v; }
+  function erabu(b) {
+    ima = b; $('hkSita').src = 'tsukurikata/' + b[0] + '_set.jpg'; $('hkUe').src = 'tsukurikata/' + b[0] + '_e.jpg'; $('hkMei').textContent = b[1]; sen(50);
+    [].forEach.call($('hkEra').children, function (c) { c.className = c.textContent === b[1] ? 'on' : ''; });
+  }
+  function tomeru(on) { try { window.HZ_API.tomeru(on); } catch (e) { } }
+  function hiraku() {
+    if (!$('hkEra').children.length) BA.forEach(function (b) { var c = document.createElement('button'); c.type = 'button'; c.textContent = b[1]; c.onclick = function () { erabu(b); }; $('hkEra').appendChild(c); });
+    if (!ima) erabu(BA[0]);
+    tk.hidden = false; tk.scrollTop = 0; tomeru(true);
+  }
+  function tojiru() { tk.hidden = true; tomeru(false); }
+  $('tkBtn').onclick = $('tkMenu').onclick = hiraku; $('tkTojiru').onclick = tojiru;
+  $('hkRange').addEventListener('input', function () { sen(+this.value); });
+  var osu = false, hk = $('hikaku');
+  function ugoku(e) { var r = hk.getBoundingClientRect(); sen((e.clientX - r.left) / r.width * 100); }
+  hk.addEventListener('pointerdown', function (e) { osu = true; ugoku(e); });
+  window.addEventListener('pointermove', function (e) { if (osu) ugoku(e); });
+  window.addEventListener('pointerup', function () { osu = false; }); window.addEventListener('pointercancel', function () { osu = false; });
+  $('hkIku').onclick = function () {
+    var go = function () { var s = $('start'); if ($('intro').style.display !== 'none' && !$('intro').hidden) s.click();
+      var t = document.querySelector('[data-group="time"] [data-time="' + ima[3] + '"]'), b = document.querySelector('[data-spot="' + ima[2] + '"]'); if (t) t.click(); if (b) b.click(); };
+    tojiru(); if (window.HZ_READY) go(); else { var w = setInterval(function () { if (window.HZ_READY) { clearInterval(w); go(); } }, 200); }
+  };
+  function mirutoki() { if (/[?#&]tsukurikata/.test(location.href)) hiraku(); }
+  mirutoki(); window.addEventListener('hashchange', mirutoki);
+  j.addEventListener('click', function () { document.getElementById('start').click(); window.HZ.asobi.tobu('jinja'); });
+})();
+</script>
+<script src="lib/three.min.js"></script>
+<script src="hikarizaka_kiso.js"></script>
+<script src="hikarizaka_sekkei.js"></script>
+<script src="hikarizaka_chikei.js"></script>
+<script src="buhin/buhin_hikari.js"></script>
+<script src="buhin/buhin_kiso.js"></script>
+<script src="buhin/buhin_futsuu.js"></script>
+<script src="hikarizaka_kukaku.js"></script>
+<script src="hikarizaka_atari.js"></script>
+<script src="hikarizaka_naka.js"></script>
+<script src="hikarizaka_machi.js"></script>
+<script src="hikarizaka_mori.js"></script>
+<script src="hikarizaka_aruku.js"></script>
+<script src="hikarizaka_chizu.js"></script>
+<script src="hikarizaka.js"></script>
+</body>
+</html>
