@@ -506,6 +506,18 @@
     B: function (ctx, row) {
       var x0 = row.x[0], x1 = row.x[1], z0 = row.z[0], z1 = row.z[1], y = row['地面'] + 0.03, W = ctx.waku((x0 + x1) / 2, y, (z0 + z1) / 2, 0), w = x1 - x0, d = z1 - z0;
       W.box(0, 0, 0, w + 4, 0.02, d + 4, '#c9b58e', { kind: 0 });
+      if (row['サッカー専用']) {
+        var F = row['サッカー専用'], fx0 = F.x[0] - (x0 + x1) / 2, fx1 = F.x[1] - (x0 + x1) / 2, fz0 = F.z[0] - (z0 + z1) / 2, fz1 = F.z[1] - (z0 + z1) / 2, fcx = (fx0 + fx1) / 2, fcz = (fz0 + fz1) / 2, SI = HZ.col('#f3efe4');
+        var sen = function (ax, az, bx, bz) { var l = Math.hypot(bx - ax, bz - az); ctx.K.add(T.plane, W.mat((ax + bx) / 2, 0.034, (az + bz) / 2, l + 0.1, 0.1, 1, Math.atan2(-(bz - az), bx - ax)).multiply(new THREE.Matrix4().makeRotationX(-PI / 2)), SI, { kind: 2 }); };
+        var maru = function (cx, cz, r, a0, a1, n) { for (var i = 0; i < n; i++) { var a = a0 + (a1 - a0) * i / n, b = a0 + (a1 - a0) * (i + 1) / n; sen(cx + Math.cos(a) * r, cz + Math.sin(a) * r, cx + Math.cos(b) * r, cz + Math.sin(b) * r); } };
+        sen(fx0, fz0, fx1, fz0); sen(fx0, fz1, fx1, fz1); sen(fx0, fz0, fx0, fz1); sen(fx1, fz0, fx1, fz1); sen(fx0, fcz, fx1, fcz);
+        maru(fcx, fcz, 5, 0, PI * 2, 32); sen(fcx - 0.1, fcz, fcx + 0.1, fcz);
+        [[fz0, 1], [fz1, -1]].forEach(function (g) {
+          [[9, 9], [5, 3.5]].forEach(function (q) { var zz = g[0] + g[1] * q[1]; sen(fcx - q[0], g[0], fcx - q[0], zz); sen(fcx + q[0], g[0], fcx + q[0], zz); sen(fcx - q[0], zz, fcx + q[0], zz); });
+          sen(fcx - 0.1, g[0] + g[1] * 6.5, fcx + 0.1, g[0] + g[1] * 6.5);
+        });
+        return;
+      }
       W.geo(T.cyl24, 0, 0.004, 0, w * 0.6, 0.012, d * 0.74, '#d1bf99', { kind: 0 });
       W.geo(T.cyl16, -w / 2 + 9, 0.006, -1.5, 8, 0.012, 12, '#d3c29d', { kind: 0 });
       var R = BU.rnd(row);

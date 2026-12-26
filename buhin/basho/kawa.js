@@ -203,7 +203,8 @@
         W.box(0, -1.85, z2, 5.8, 0.25, 2.8, '#b3ab9e', { kind: 1 });
       }
       [-1, 1].forEach(function (s) { var gz = s * (L / 2 - 1.2); W.box(0, -1.65 - 3.4, gz, 8.4, 3.4, 2.6, REN, { kind: 1, moyou: 'タイル' }); W.box(0, -1.85, gz, 8.8, 0.22, 2.9, '#b3ab9e', { kind: 1 }); });
-    }
+    },
+    atari: function (row, AT) { AT.kabe(row.x, (row.z[0] + row.z[1]) / 2, 0, 7.6, row.z[1] - row.z[0], row['床'] - 1.7, row['床'] + 0.13); }
   });
   function goal(ctx, W, gx, s, G, D) {
     var gw = G[0], gh = G[1], WH = '#f4f4ee', NET = '#e6e6e0';
@@ -229,8 +230,9 @@
       var G = row['ゴール'] || [5, 2.15], PA = row['ペナルティ'] || [12, 28], GA = row['ゴールエリア'] || [4, 13], CC = row['センターサークル'] || 7, PK = row['PK'] || 8;
       var natsu = kisetsu() === '夏', S1 = natsu ? '#6fa548' : '#8fc062', S2 = natsu ? '#649a40' : '#84b558';
       if (fuyu()) { S1 = '#bfb38c'; S2 = '#b4a881'; }
+      if (row['芝の色']) S1 = S2 = row['芝の色'];
       W.box(0, -0.03, 0, L + 6, 0.03, D + 6, S2, { kind: 0 });
-      var ns = 12; for (var k = 0; k < ns; k += 2) W.box(-L / 2 + L * (k + 0.5) / ns, 0, 0, L / ns, 0.012, D, S1, { kind: 0 });
+      var ns = row['芝の色'] ? 0 : 12; for (var k = 0; k < ns; k += 2) W.box(-L / 2 + L * (k + 0.5) / ns, 0, 0, L / ns, 0.012, D, S1, { kind: 0 });
       function line(ax, az, bx, bz) {
         var dx = bx - ax, dz = bz - az, len = Math.hypot(dx, dz); if (len < 0.01) return;
         W.box((ax + bx) / 2, 0.012, (az + bz) / 2, len + 0.1, 0.012, 0.1, '#f2f2ea', { kind: 2, rot: Math.atan2(-dz, dx) });
@@ -490,7 +492,9 @@
         for (var k = 0; k < n; k++) {
           var bx = x + (R() - 0.5) * 1.1, bz = cz + (R() - 0.5) * 0.6, by = HZ.chikei.H(bx, bz), hh = ((nat ? 1.5 : 1.0) + R() * 0.7) * (1 - Math.abs(bx - x) * 0.4);
           var tip = new V3(bx + lean + (R() - 0.5) * 0.35, by + hh, bz + (R() - 0.5) * 0.35);
-          tsutsu(ctx, new V3(bx, by - 0.1, bz), tip, 0.05 + R() * 0.03, C[(R() * 3) | 0], { kind: 7, mat: 'kabe2' }, HA);
+          var fu = 0.05 + R() * 0.03, ir = C[(R() * 3) | 0];
+          if (by > yh + 1.2) continue;
+          tsutsu(ctx, new V3(bx, by - 0.1, bz), tip, fu, ir, { kind: 7, mat: 'kabe2' }, HA);
           if (nat && R() < 0.35) ctx.K.add(TSUBU, new THREE.Matrix4().compose(tip, new THREE.Quaternion(), new V3(0.08, 0.28, 0.08)), col(HO), { kind: 7 });
         }
       }
@@ -517,6 +521,7 @@
         var nn = 8 + (R() * 14 | 0);
         for (var k = 0; k < nn; k++) {
           var fx = x + (R() + R() - 1) * 1.5, fz = cz + (R() + R() - 1) * 1.6, fy = HZ.chikei.H(fx, fz);
+          if (fy > cy + 2.2) continue;
           if (!nat && kind < 0.14) {
             var hh = 0.45 + R() * 0.35;
             tsutsu(ctx, new V3(fx, fy - 0.05, fz), new V3(fx, fy + hh, fz), 0.06, '#6f9a44', { kind: 7, mat: 'kabe2' }, HA);

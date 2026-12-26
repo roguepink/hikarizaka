@@ -699,19 +699,60 @@
       else ribbon(Br, L);
       if (L.hasY || L.kaidan) sideFaces(Bw, null, L, col(DOU['コンクリート']), true, true);
     });
+    var mizoC = col(DOU['コンクリート']), mizuC = col(HZ.S.iro['水']['川']);
+    function men(x, z) {
+      var T = CH.layerAt(x, z), B = CH.baseLayerAt(x, z);
+      if (T && T.type === 'mizo') T = B;
+      if (T && T.type === 'kabe') {
+        var f = nearLine(T.row['足の線'], x, z).d, u = nearLine(T.row['上の線'], x, z).d, lo = layerH(T.shita, x, z), hi = layerH(T.ue, x, z);
+        return lo + (hi - lo) * f / ((f + u) || 1e-9);
+      }
+      return T ? layerH(T, x, z) : CH.Hb(x, z);
+    }
     LAYERS.forEach(function (L) {
       if (!L || L.type !== 'mizo') return;
-      var P = L.row['中心線'];
+      var P = L.row['中心線'], fuka = L.row['深さ'] || 1.5, hw = (L.w + 0.6) / 2, RE = 4, dw = hw * 2 / RE;
+      function soko(x, z) {
+        var B = CH.baseLayerAt(x, z), m = men(x, z);
+        return B && B.type === 'kabe' ? Math.min(layerH(B.ue, x, z) - fuka, m - 0.3) : m - fuka;
+      }
       for (var i = 0; i < P.length - 1; i++) {
-        var q = segQuad(P[i], P[i + 1], L.w + 0.6), n = 12;
-        sideFaces(Bw, q, L, col(DOU['コンクリート']), true, true);
-        var a = P[i], b = P[i + 1];
-        for (var s = 0; s < n; s++) {
-          var t0 = s / n, t1 = (s + 1) / n;
-          var x0 = a[0] + (b[0] - a[0]) * t0, z0 = a[1] + (b[1] - a[1]) * t0, x1 = a[0] + (b[0] - a[0]) * t1, z1 = a[1] + (b[1] - a[1]) * t1;
-          var qq = segQuad([x0, z0], [x1, z1], L.w + 0.6), h0 = layerH(L, x0, z0) + 0.25, h1 = layerH(L, x1, z1) + 0.25;
-          Bg.up([qq[3][0], h0, qq[3][1]], [qq[2][0], h1, qq[2][1]], [qq[1][0], h1, qq[1][1]], [qq[0][0], h0, qq[0][1]], col(HZ.S.iro['水']['川']), 6);
+        var a = P[i], b = P[i + 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / len, dz = (b[1] - a[1]) / len, n = Math.round(len / 0.5), ds = len / n;
+        var at = function (s, w) { return [a[0] + dx * s - dz * w, a[1] + dz * s + dx * w]; };
+        for (var r = 0; r < RE; r++) {
+          var w0 = -hw + r * dw, w1 = w0 + dw, wm = (w0 + w1) / 2, mae = null, cur = null;
+          var dasu = function () { if (!cur) return; var p0 = at(cur.s0, w0), p1 = at(cur.s1, w0), p2 = at(cur.s1, w1), p3 = at(cur.s0, w1); Bg.up([p0[0], cur.h0, p0[1]], [p1[0], cur.h1, p1[1]], [p2[0], cur.h1, p2[1]], [p3[0], cur.h0, p3[1]], mizuC, 6); cur = null; };
+          for (var s = 0; s < n; s++) {
+            var q0 = at(s * ds + 0.02, wm), q1 = at((s + 1) * ds - 0.02, wm), qm = at((s + 0.5) * ds, wm), T = CH.layerAt(qm[0], qm[1]), ake = !!(T && T.type === 'mizo');
+            var h0 = ake ? soko(q0[0], q0[1]) + 0.25 : men(q0[0], q0[1]), h1 = ake ? soko(q1[0], q1[1]) + 0.25 : men(q1[0], q1[1]);
+            if (ake && Math.abs(h1 - h0) > 0.6) { var hm = soko(qm[0], qm[1]) + 0.25; h0 = h1 = hm; }
+            if (mae && (ake || mae.ake) && Math.abs(mae.h1 - h0) > 0.03) {
+              var e0 = at(s * ds, w0), e1 = at(s * ds, w1), lo = Math.min(mae.h1, h0) - 0.05, hi = Math.max(mae.h1, h0), mk = mae.h1 > h0 ? 1 : -1;
+              Bw.face([e0[0], lo, e0[1]], [e1[0], lo, e1[1]], [e1[0], hi, e1[1]], [e0[0], hi, e0[1]], mizoC, 1, [dx * mk, 0, dz * mk]);
+            }
+            if (!ake || (cur && (Math.abs(cur.h1 - h0) > 0.03 || Math.abs(h1 - h0) > 0.01 || Math.abs(cur.h1 - cur.h0) > 0.01))) dasu();
+            if (ake) { if (cur) { cur.s1 = (s + 1) * ds; cur.h1 = h1; } else cur = { s0: s * ds, s1: (s + 1) * ds, h0: h0, h1: h1 }; }
+            mae = { ake: ake, h1: h1 };
+          }
+          dasu();
         }
+        [-1, 1].forEach(function (sg) {
+          var cur = null;
+          function dasu() {
+            if (!cur) return; var p0 = at(cur.s0, sg * hw), p1 = at(cur.s1, sg * hw), mk = cur.t0 + cur.t1 >= cur.b0 + cur.b1 ? -sg : sg;
+            Bw.face([p0[0], cur.b0, p0[1]], [p1[0], cur.b1, p1[1]], [p1[0], cur.t1, p1[1]], [p0[0], cur.t0, p0[1]], mizoC, 1, [-dz * mk, 0, dx * mk]); cur = null;
+          }
+          for (var s = 0; s < n; s++) {
+            var im = at((s + 0.5) * ds, sg * (hw - 0.3)), T = CH.layerAt(im[0], im[1]);
+            if (!T || T.type !== 'mizo') { dasu(); continue; }
+            var i0 = at(s * ds + 0.02, sg * (hw - 0.3)), i1 = at((s + 1) * ds - 0.02, sg * (hw - 0.3)), o0 = at(s * ds + 0.02, sg * (hw + 0.1)), o1 = at((s + 1) * ds - 0.02, sg * (hw + 0.1));
+            var b0 = soko(i0[0], i0[1]) - 0.1, b1 = soko(i1[0], i1[1]) - 0.1, t0 = men(o0[0], o0[1]), t1 = men(o1[0], o1[1]);
+            var taira = Math.abs(b1 - b0) < 0.01 && Math.abs(t1 - t0) < 0.01;
+            if (cur && cur.taira && taira && Math.abs(cur.b1 - b0) < 0.01 && Math.abs(cur.t1 - t0) < 0.01) { cur.s1 = (s + 1) * ds; continue; }
+            dasu(); cur = { s0: s * ds, s1: (s + 1) * ds, b0: b0, b1: b1, t0: t0, t1: t1, taira: taira };
+          }
+          dasu();
+        });
       }
     });
     CH.tenpaHei = [];
@@ -776,6 +817,11 @@
           B.up([x0 - nx * t2, y0 + 0.01, z0 - nz * t2], [x1 - nx * t2, y1 + 0.01, z1 - nz * t2], [x1 + nx * t2, y1 + 0.01, z1 + nz * t2], [x0 + nx * t2, y0 + 0.01, z0 + nz * t2], white, 2);
         }
       }
+      var c = P[i + 2]; if (!c || outB) continue;
+      var l2 = c.s - b.s; if (l2 < 0.01) continue;
+      var ex = (c.x - b.x) / l2, ez = (c.z - b.z) / l2, tn = dx * ez - dz * ex; if (Math.abs(tn) < 0.002) continue;
+      var r2 = w / 2 * (tn > 0 ? -1 : 1), yb = roadHere(L, b.s, b.x, b.z) + 0.04, kb = 0.08; if (yb < -40) continue;
+      B.up([b.x, yb, b.z], [b.x + nx * r2 - dx * kb, yb, b.z + nz * r2 - dz * kb], [b.x + (nx - ez) * r2 / 2, yb, b.z + (nz + ex) * r2 / 2], [b.x - ez * r2 + ex * kb, yb, b.z + ex * r2 + ez * kb], gray, 2);
     }
   }
   function roadHere(L, s, x, z) {

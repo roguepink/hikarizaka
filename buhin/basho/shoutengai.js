@@ -318,6 +318,7 @@
     add('sudare', 64, 96, function (g, w, h) { g.fillStyle = '#c8a86a'; g.fillRect(0, 0, w, h); for (var y = 0; y < h; y += 3) { g.fillStyle = 'rgba(120,90,40,0.35)'; g.fillRect(0, y, w, 1); } g.fillStyle = 'rgba(90,60,30,0.6)'; g.fillRect(w * 0.25, 0, 2, h); g.fillRect(w * 0.75, 0, 2, h); });
     add('sainpole', 32, 128, function (g, w, h) { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); for (var i = -4; i < 12; i++) { g.fillStyle = i % 2 ? '#d83a3a' : '#2a5ab0'; g.save(); g.translate(0, i * 16); g.transform(1, 0.6, 0, 1, 0, 0); g.fillRect(0, 0, w, 7); g.restore(); } });
     add('noren', 128, 96, function (g, w, h) { g.fillStyle = '#2f3a5a'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(0,0,0,0)'; for (var i = 1; i < 4; i++) { g.clearRect(i * w / 4 - 1.5, 18, 3, h); } g.fillStyle = '#f3eee0'; g.beginPath(); g.arc(w / 2, h * 0.55, 15, 0, 7); g.fill(); g.fillStyle = '#2f3a5a'; g.font = '800 18px ' + FONT_M; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('そ', w / 2, h * 0.56); });
+    add('noren_kashi', 128, 96, function (g, w, h) { g.fillStyle = '#7a4a6a'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(0,0,0,0)'; for (var i = 1; i < 4; i++) { g.clearRect(i * w / 4 - 1.5, 18, 3, h); } g.fillStyle = '#f3eee0'; g.beginPath(); g.arc(w / 2, h * 0.55, 16, 0, 7); g.fill(); g.fillStyle = '#7a4a6a'; g.font = '800 18px ' + FONT_M; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('菓', w / 2, h * 0.56); });
     add('hiroba_yuka', 512, 448, function (g, w, h) {
       g.clearRect(0, 0, w, h); rr(g, 6, 6, w - 12, h - 12, 46); g.fillStyle = '#e6d8bc'; g.fill();
       rr(g, 26, 26, w - 52, h - 52, 34); g.fillStyle = '#b97a5e'; g.fill();
@@ -763,7 +764,7 @@
         [-1, 1].forEach(function (s) { ctx.bou(W.pt(s * tw / 2, tx, 0.18), W.pt(s * tw / 2, ey, ez), 0.025, '#8a8a88', { kind: 8 }); });
         if (PANSAI) for (var rb = 1; rb < 6; rb++) { var rx2 = -tw / 2 + tw * rb / 6; ctx.bou(W.pt(rx2, tx - 0.012, 0.18), W.pt(rx2, ey - 0.012, ez), 0.012, '#7a2a24', { kind: 8 }); }
       } else if (k && (k['種類'] === 'soba' || k['種類'] === 'wagashi')) {
-        ita2(ctx, W, 'noren', 0, 1.65, 0.2, Math.min(1.8, Wd * 0.5), 0.92, 0, { kind: 8, c: k['種類'] === 'wagashi' ? '#7a4a6a' : '#ffffff' });
+        ita2(ctx, W, k['種類'] === 'wagashi' ? 'noren_kashi' : 'noren', 0, 1.65, 0.2, Math.min(1.8, Wd * 0.5), 0.92, 0, { kind: 8 });
         box(W, 0, 2.58, 0.2, Math.min(1.9, Wd * 0.52), 0.03, 0.03, '#6a5040');
       }
       if (k && k['袖'] && R() < 0.75) {

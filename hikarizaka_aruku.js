@@ -159,12 +159,29 @@
     cam.rotation.set(P.pitch, P.yaw, 0);
     if (onDirty) onDirty();
   }
-  function moveBy(dx, dz) {
+  function moveBy(dx, dz, yokenai) {
     var steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / SUB));
     for (var s = 0; s < steps; s++) {
-      var nx = P.x + dx / steps, f = canStand(nx, P.z, P.foot); if (f != null) { P.x = nx; P.foot = f; }
+      var bx = P.x, bz = P.z, nx = P.x + dx / steps, f = canStand(nx, P.z, P.foot); if (f != null) { P.x = nx; P.foot = f; }
       var nz = P.z + dz / steps; f = canStand(P.x, nz, P.foot); if (f != null) { P.z = nz; P.foot = f; }
+      if (!yokenai) yokeru(bx, bz, dx / steps, dz / steps);
     }
+  }
+  var yokeS = 1, yokeN = 0;
+  function yokeru(bx, bz, ex, ez) {
+    var L = Math.hypot(ex, ez); if (L < 1e-4) return;
+    if (((P.x - bx) * ex + (P.z - bz) * ez) / (L * L) > 0.45) { if (yokeN > 0) yokeN--; return; }
+    var sx = P.x, sz = P.z, sf = P.foot;
+    for (var k = 0; k < 6; k++) {
+      var sg = (k % 2 ? -1 : 1) * yokeS, a = sg * [0.44, 0.44, 0.9, 0.9, 1.4, 1.4][k], c = Math.cos(a), n = Math.sin(a), qx = ex * c - ez * n, qz = ex * n + ez * c;
+      if (yokeN > 0 && sg !== yokeS) continue;
+      var f = canStand(bx + qx, bz + qz, sf); if (f == null) continue;
+      var q = 0.35 / L, ok = false, g = f;
+      for (var m = 1; m <= 5; m++) { var ux = bx + qx * q * m, uz = bz + qz * q * m; g = canStand(ux, uz, g); if (g == null) break; if (canStand(ux + ex * q * 1.4, uz + ez * q * 1.4, g) != null) { ok = true; break; } }
+      if (!ok) continue;
+      P.x = bx + qx; P.z = bz + qz; P.foot = f; yokeS = sg; yokeN = 14; return;
+    }
+    P.x = sx; P.z = sz; P.foot = sf; yokeN = 0;
   }
   var tapT = null, tapRing = null;
   function tapWalk(cx, cy) {
@@ -176,7 +193,7 @@
       if (h <= g + 0.05) { hit = { x: x, z: z, g: g }; break; }
     }
     if (!hit) { if (v.y > -0.02) { var fl = Math.hypot(v.x, v.z) || 1; hit = { x: P.x + v.x / fl * 40, z: P.z + v.z / fl * 40, g: P.foot }; } else return; }
-    tapT = { x: hit.x, z: hit.z, g: hit.g, t: 0, moved: 0 };
+    tapT = { x: hit.x, z: hit.z, g: hit.g, t: 0 };
     if (!tapRing && scene) {
       tapRing = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.8, 32), new THREE.MeshBasicMaterial({ color: 0xe3c27a, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide }));
       tapRing.rotation.x = -Math.PI / 2; tapRing.renderOrder = 5; scene.add(tapRing);
@@ -184,28 +201,65 @@
     if (onDirty) onDirty();
   }
   A.tapWalk = tapWalk;
-  function findWay(tx, tz) {
-    var S = 0.3, i0 = Math.round(P.x / S), j0 = Math.round(P.z / S), it = Math.round(tx / S), jt = Math.round(tz / S), key = function (i, j, f) { return i + ',' + j + ',' + Math.round(f * 4); };
-    var seen = {}, par = [], q = [[i0, j0, P.foot, -1]], n = 0, goal = -1, D = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
-    seen[key(i0, j0, P.foot)] = 1;
-    for (var h = 0; h < q.length && n < 9000; h++) {
-      var c = q[h]; n++;
-      if (Math.abs(c[0] - it) <= 2 && Math.abs(c[1] - jt) <= 2) { goal = h; break; }
+  function sagasu(tx, tz) {
+    var S = 0.3, i0 = Math.round(P.x / S), j0 = Math.round(P.z / S);
+    var w = { S: S, i0: i0, j0: j0, it: Math.round(tx / S), jt: Math.round(tz / S), G: new Map(), HP: [], n: 0, goal: null, best: null, bh: 1e9, owari: false, out: null };
+    for (var i = -1; i <= 1; i++) for (var j = -1; j <= 1; j++) {
+      var g = canStand((i0 + i) * S, (j0 + j) * S, P.foot); if (g == null || canStand(((i0 + i) * S + P.x) / 2, ((j0 + j) * S + P.z) / 2, P.foot) == null) continue;
+      w.G.set(meKey(w, i0 + i, j0 + j, g), 0); heapUp(w.HP, [meH(w, i0 + i, j0 + j) * 1.3, i0 + i, j0 + j, g, null, 0]);
+    }
+    if (!w.HP.length) { w.G.set(meKey(w, i0, j0, P.foot), 0); w.HP.push([0, i0, j0, P.foot, null, 0]); }
+    w.b0 = meH(w, i0, j0); return w;
+  }
+  function meKey(w, i, j, f) { return (((i - w.i0 + 600) * 1200 + (j - w.j0 + 600)) * 512) + (Math.round(f * 4) & 511); }
+  function meH(w, i, j) { var a = Math.abs(i - w.it), b = Math.abs(j - w.jt); return Math.max(a, b) + 0.41 * Math.min(a, b); }
+  function heapUp(HP, v) { var i = HP.length; HP.push(v); while (i) { var p = (i - 1) >> 1; if (HP[p][0] <= v[0]) break; HP[i] = HP[p]; i = p; } HP[i] = v; }
+  function heapPop(HP) { var t = HP[0], v = HP.pop(), i = 0, l = HP.length; if (l) { for (;;) { var c = 2 * i + 1; if (c >= l) break; if (c + 1 < l && HP[c + 1][0] < HP[c][0]) c++; if (HP[c][0] >= v[0]) break; HP[i] = HP[c]; i = c; } HP[i] = v; } return t; }
+  var DD = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+  function mitsukeru(w, ms) {
+    var S = w.S, T0 = performance.now();
+    while (w.HP.length && w.n < 160000 && !w.goal) {
+      if ((++w.n & 31) === 0 && performance.now() - T0 > ms) return w;
+      var c = heapPop(w.HP), h0 = meH(w, c[1], c[2]);
+      if (c[5] > w.G.get(meKey(w, c[1], c[2], c[3])) + 1e-6) continue;
+      var sc = h0 + c[5] * 0.4; if (sc < w.bh - 0.01) { w.bh = sc; w.best = c; }
+      if (h0 <= 2.5) { w.goal = c; break; }
       for (var d = 0; d < 8; d++) {
-        var ni = c[0] + D[d][0], nj = c[1] + D[d][1];
-        if (Math.abs(ni - i0) > 140 || Math.abs(nj - j0) > 140) continue;
-        var g = canStand(ni * S, nj * S, c[2]); if (g == null) continue;
-        if (D[d][0] && D[d][1] && (canStand(c[0] * S + D[d][0] * S, c[1] * S, c[2]) == null || canStand(c[0] * S, c[1] * S + D[d][1] * S, c[2]) == null)) continue;
-        var k = key(ni, nj, g); if (seen[k]) continue; seen[k] = 1; q.push([ni, nj, g, h]);
+        var ni = c[1] + DD[d][0], nj = c[2] + DD[d][1];
+        if (Math.abs(ni - w.i0) > 500 || Math.abs(nj - w.j0) > 500) continue;
+        var g = canStand(ni * S, nj * S, c[3]); if (g == null) continue;
+        if (d > 3 && (canStand(ni * S, c[2] * S, c[3]) == null || canStand(c[1] * S, nj * S, c[3]) == null)) continue;
+        if (Math.abs(g - c[3]) > 0.12) {
+          if (d > 3) continue;
+          var mm = canStand((ni + c[1]) / 2 * S, (nj + c[2]) / 2 * S, c[3]), g2 = mm == null ? null : canStand(ni * S, nj * S, mm); if (g2 == null || Math.abs(g2 - g) > 0.05) continue;
+        }
+        var u = c[5] + (d > 3 ? 1.41 : 1), k = meKey(w, ni, nj, g), v0 = w.G.get(k); if (v0 != null && v0 <= u + 1e-6) continue; w.G.set(k, u);
+        heapUp(w.HP, [u + meH(w, ni, nj) * 1.3, ni, nj, g, c, u]);
       }
     }
-    if (goal < 0) return null;
-    var path = [], c2 = q[goal]; while (c2 && c2[3] >= 0) { path.push([c2[0] * S, c2[1] * S]); c2 = q[c2[3]]; }
-    path.reverse();
-    var out = []; for (var m = 1; m < path.length; m += 2) out.push(path[m]); if (path.length && out[out.length - 1] !== path[path.length - 1]) out.push(path[path.length - 1]);
-    return out.length ? out : null;
+    w.owari = true;
+    var gl = w.goal || (w.best && w.b0 - meH(w, w.best[1], w.best[2]) >= 4 ? w.best : null);
+    if (gl) {
+      var path = [], c2 = gl; while (c2 && c2[4]) { path.push([c2[1] * S, c2[2] * S]); c2 = c2[4]; }
+      path.reverse();
+      var out = []; out = path;
+      w.out = out.length ? out : null;
+    }
+    w.G = null; w.HP = null; return w;
   }
-  A._tapTo = function (x, z) { tapT = { x: x, z: z, g: P.foot, t: 0, moved: 0 }; };
+  function findWay(tx, tz) { return mitsukeru(sagasu(tx, tz), 1e9).out; }
+  function tadoru(nokori) {
+    for (var c = 0; c < 12 && nokori > 1e-3; c++) {
+      var wp = tapT.way[tapT.wi]; if (!wp) return;
+      var dx = wp[0] - P.x, dz = wp[1] - P.z, d = Math.hypot(dx, dz), a = Math.min(d, nokori, 0.15);
+      if (d < 0.05) { if (tapT.wi + 1 >= tapT.way.length) return; tapT.wi++; continue; }
+      var f = canStand(P.x + dx / d * a, P.z + dz / d * a, P.foot);
+      if (f != null) { P.x += dx / d * a; P.z += dz / d * a; P.foot = f; } else { var bx = P.x, bz = P.z; moveBy(dx / d * a, dz / d * a, true); if (Math.hypot(P.x - bx, P.z - bz) < 0.01) { if (d < 0.35 && tapT.wi + 1 < tapT.way.length) { tapT.wi++; continue; } return; } }
+      nokori -= a;
+    }
+  }
+  A._findWay = findWay;
+  A._tapTo = function (x, z) { tapT = { x: x, z: z, g: P.foot, t: 0 }; };
   A.setup = function (o) {
     cam = o.camera; onDirty = o.dirty; scene = o.scene;
     cam.rotation.order = 'YXZ';
@@ -266,19 +320,26 @@
     var ox = P.x, oz = P.z, oyaw = P.yaw;
     if (dx || dz) moveBy(dx, dz);
     if (len > 0.05 && tapT) tapT = null;
-    if (tapT) {
+    if (tapT && tapT.sagasu) {
+      if (mitsukeru(tapT.sagasu, 7).owari) { var pw = tapT.sagasu.out; tapT.sagasu = null; if (pw) { tapT.way = pw; tapT.wi = 0; tapT.w0 = 0; tapT.d0 = null; tapT.t = 0; } else tapT = null; }
+    } else if (tapT) {
       var wp = tapT.way ? tapT.way[tapT.wi] : null;
       var tdx = (wp ? wp[0] : tapT.x) - P.x, tdz = (wp ? wp[1] : tapT.z) - P.z, td = Math.hypot(tdx, tdz);
-      if (td < (wp ? 0.4 : 0.9)) { if (wp && ++tapT.wi < tapT.way.length) {   } else tapT = null; }
+      if (td < (wp ? 0.2 : 0.9)) { if (wp && ++tapT.wi < tapT.way.length) {   } else tapT = null; }
       else {
         var want = Math.atan2(-tdx, -tdz), dyaw = want - P.yaw; dyaw -= Math.round(dyaw / (2 * Math.PI)) * 2 * Math.PI;
         P.yaw += dyaw * Math.min(1, dt * 5);
         var fast = run || (td > 30 && SPD.kind === '外');
         var sp = (fast ? SPD.cur[1] * 26 / 30 : SPD.cur[0] * 11 / 12) * dt * Math.max(0.25, Math.cos(Math.min(1.5, Math.abs(dyaw)))), k = Math.min(1, sp / td);
-        var px = P.x, pz = P.z; moveBy(tdx * k, tdz * k); tapT.moved += Math.hypot(P.x - px, P.z - pz); tapT.t += dt;
-        if (tapT.t > 0.7) {
-          if (tapT.moved < 0.15) { var pw = tapT.way ? null : findWay(tapT.x, tapT.z); if (pw) { tapT.way = pw; tapT.wi = 0; tapT.t = 0; tapT.moved = 0; } else tapT = null; }
-          else { tapT.t = 0; tapT.moved = 0; }
+        if (tapT.d0 == null) { tapT.d0 = Math.hypot(tapT.x - P.x, tapT.z - P.z); tapT.w0 = tapT.wi || 0; }
+        if (wp) tadoru(sp); else moveBy(tdx * k, tdz * k);
+        tapT.t += dt;
+        if (tapT.t > 0.45) {
+          var nd = Math.hypot(tapT.x - P.x, tapT.z - P.z), susumi = wp ? tapT.wi > tapT.w0 : tapT.d0 - nd > 0.2;
+          if (wp && tapT.wi > tapT.w0 + 6) tapT.kai = 0; tapT.d0 = nd; tapT.w0 = tapT.wi; tapT.t = 0;
+          if (!susumi) {
+            if ((tapT.kai = (tapT.kai || 0) + 1) > 4) tapT = null; else tapT.sagasu = sagasu(tapT.x, tapT.z);
+          }
         }
         len = 1;
       }
