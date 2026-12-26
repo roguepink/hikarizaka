@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>30円の先生 オープンセット｜年末年始とくべつ版</title>
-<meta name="description" content="アニメ「30円の先生」の舞台、ひかり坂の町の中を歩けます。年末年始の飾りつけの とくべつ版。スマホでも パソコンでも。">
+<title>30円の先生 オープンセット</title>
+<meta name="description" content="アニメ「30円の先生」の舞台、ひかり坂の町の中を歩けます。年末年始とくべつ版は 1月10日まで。スマホでも パソコンでも。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="30円の先生 オープンセットに入れます(年末年始とくべつ版)">
-<meta property="og:description" content="アニメの舞台「ひかり坂」の町を、ひとりで のんびり歩けます。初詣も できます。">
+<meta property="og:title" content="30円の先生 オープンセットに入れます">
+<meta property="og:description" content="アニメの舞台「ひかり坂」の町を、ひとりで のんびり歩けます。年末年始とくべつ版は 1月10日まで。">
 <meta property="og:url" content="https://roguepink.github.io/hikarizaka/">
 <meta property="og:image" content="https://roguepink.github.io/hikarizaka/ogp.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -83,6 +83,22 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 #intro p span { display: inline-block; }
 #intro ul { list-style: none; margin: 2px 0; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.07); display: grid; gap: 6px; text-align: left; font-size: 14px; line-height: 1.6; }
 #intro li { display: grid; grid-template-columns: 26px 1fr; }
+/* 町が出るまで(2026-12-26): 進むと 町のセットが アニメの絵に かわっていく */
+#yomi { position: fixed; inset: 0; z-index: 50; overflow-y: auto; background: linear-gradient(180deg, #1a1b46 0%, #45285a 58%, #a14a4d 100%); color: #fff; font-family: var(--gothic); text-align: center; transition: opacity .6s; }
+#yomi.owari { opacity: 0; pointer-events: none; }
+#yomi .naka { min-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: max(14px, env(safe-area-inset-top)) 18px max(14px, env(safe-area-inset-bottom)); }
+#yomi .dai { font-size: 14px; font-weight: 700; color: #ffe2a0; }
+#yomi .e { position: relative; height: min(46vh, 400px); aspect-ratio: 360 / 611; border-radius: 16px; overflow: hidden; background: #2a2450; box-shadow: 0 0 0 3px #fff, 0 16px 34px rgba(10,6,30,.5); }
+#yomi .e img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#yomi .e i { position: absolute; left: 0; right: 0; height: 3px; bottom: 0; background: #ffe2a0; box-shadow: 0 0 12px 2px rgba(255,226,160,.8); }
+#yomi .kazu { font-size: 50px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+#yomi .kazu small { font-size: 24px; margin-left: 2px; }
+#yomi .bou { width: min(320px, 84%); height: 12px; border-radius: 99px; background: rgba(255,255,255,.22); overflow: hidden; }
+#yomi .bou b { display: block; height: 100%; width: 100%; border-radius: 99px; background: #ffd873; transform-origin: 0 50%; transform: scaleX(0); }
+#yomi .ima { font-size: 16px; font-weight: 700; min-height: 1.5em; }
+#yomi .hanashi { font-size: 14px; line-height: 1.7; min-height: 3.4em; max-width: 21em; color: #ffeeda; }
+#yomi .hanashi span { display: inline-block; }
+@media (max-height: 600px) { #yomi .naka { gap: 6px; } #yomi .e { height: 40vh; } #yomi .kazu { font-size: 38px; } }
 #start, #startJinja { min-height: 52px; font-size: 17px; }
 #startJinja { border: 2px solid #f7e2ae; border-radius: 999px; background: #b5382a; color: #fff; font-weight: 700; }
 #startJinja:disabled { opacity: .55; }
@@ -149,7 +165,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   <div class="card glass">
     <div class="eyebrow">30円の先生</div>
     <h1>オープンセット<br>ひかり坂の町</h1>
-    <div class="obi">🎍 年末年始 とくべつ版</div>
+    <div class="obi" id="obi">🎍 年末年始 とくべつ版<small style="display:block;font-size:.8em">1月10日まで</small></div>
     <p><span>アニメの舞台の町を、</span><span>ひとりで のんびり歩けます。</span></p>
     <ul>
       <li><span>👆</span><span>行きたい所を <b>トンと押す</b>と 歩きます</span></li>
@@ -160,6 +176,17 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
     <button id="startJinja" type="button" disabled>⛩ 初詣に行く</button>
     <button id="tkBtn" type="button">🎬 アニメの作り方を見る</button>
     <div id="status" role="status">準備しています…</div>
+  </div>
+</div>
+
+<div id="yomi">
+  <div class="naka">
+    <div class="dai">30円の先生 オープンセット</div>
+    <div class="e" aria-hidden="true"><img src="tsukurikata/yomi_set.jpg" alt=""><img id="yomiE" src="tsukurikata/yomi_e.jpg" alt="" style="clip-path:inset(100% 0 0 0);-webkit-clip-path:inset(100% 0 0 0)"><i id="yomiSen"></i></div>
+    <div class="kazu" role="progressbar" aria-label="町の準備" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="yomiKazu"><span>0</span><small>%</small></div>
+    <div class="bou"><b id="yomiBou"></b></div>
+    <div class="ima" id="yomiIma" role="status">町の設計図を広げています</div>
+    <div class="hanashi" id="yomiHanashi"><span>町のセットが、</span><span>アニメの絵に かわっていきます。</span></div>
   </div>
 </div>
 
@@ -191,10 +218,36 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
 <div id="fallback" hidden><p id="fallbackMsg">この端末では 3D を表示できませんでした。</p></div>
 <script>
-window.HZ_KAWARI = 'nenmatsu'; window.HZ_MOJI_ZENBU = true; window.HZ_YUKA_SUKKIRI = true;
+window.HZ_OWARI = Date.now() >= Date.UTC(2027, 0, 10, 15);   // 年末年始は 1月10日いっぱい。11日0時(日本)から 冬の町
+window.HZ_KAWARI = window.HZ_OWARI ? 'fuyu' : 'nenmatsu'; window.HZ_MOJI_ZENBU = true; window.HZ_YUKA_SUKKIRI = true;
 window.HZ_SORA_E = { asa: 'asa', hiru: 'usugumo_hiru', yuugata: 'yuugata', tasogare: 'tasogare', yoru: 'seiten_yoru' };   // 時間ごとの空の絵
+// 待ち時間の %。数字は 本当に終わった分だけ: 道具と設計図 0〜22・部品 22〜50・建てる 50〜100
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, me = 2, ima = 0, sekkei = 0, dougu = 0, hajime = Date.now(), osoi = false, kesu = false;
+  var H = ['町のセットが、|アニメの絵に かわっていきます。', '学校も商店街も、|家の中まで 3Dで建てた町です。', '先に町を建てて、|それを見本に 絵を描いています。', '机や窓の場所は、|セットと絵で そろえています。', '物語は、|先の話まで考えて 作っています。'], hn = 0;
+  window.HZ_SUSUMI = function (nani, p, kotoba) {
+    if (nani === 'dougu') { dougu++; me = Math.max(me, Math.min(9, 4 + dougu * 0.32)); }
+    if (nani === 'sekkei') { sekkei++; me = Math.max(me, 9 + 13 * Math.min(1, sekkei / 60)); }
+    if (nani === 'buhin') { me = Math.max(me, 22 + 28 * p); if (!osoi) $('yomiIma').textContent = 'お店や学校の部品を運んでいます'; }
+    if (nani === 'tateru') { me = Math.max(me, 50 + 49 * p); if (kotoba) $('yomiIma').textContent = kotoba; }
+  };
+  function dasu() {
+    var v = Math.floor(ima); $('yomiKazu').firstChild.textContent = v; $('yomiKazu').setAttribute('aria-valuenow', v);
+    $('yomiBou').style.transform = 'scaleX(' + ima / 100 + ')'; $('yomiSen').style.bottom = ima + '%';
+    $('yomiE').style.clipPath = $('yomiE').style.webkitClipPath = 'inset(' + (100 - ima) + '% 0 0 0)';
+  }
+  var t = setInterval(function () {
+    if (window.HZ_ERROR) { clearInterval(t); clearInterval(h); $('yomi').hidden = true; return; }
+    if (window.HZ_READY) me = 100;
+    if (!osoi && !window.HZ_READY && Date.now() - hajime > 30000) { osoi = true; $('yomiHanashi').textContent = '電波が弱いようです。このまま もう少し お待ちください。'; clearInterval(h); }
+    ima = Math.min(me, ima + Math.max(0.6, (me - ima) * 0.16)); dasu();
+    if (ima >= 100 && !kesu) { kesu = true; clearInterval(t); clearInterval(h); $('yomiIma').textContent = '町ができました'; setTimeout(function () { $('yomi').className = 'owari'; setTimeout(function () { $('yomi').hidden = true; }, 650); }, 650); }
+  }, 40);
+  var h = setInterval(function () { hn = (hn + 1) % H.length; var e = $('yomiHanashi'); e.innerHTML = ''; H[hn].split('|').forEach(function (x) { var s = document.createElement('span'); s.textContent = x; e.appendChild(s); }); }, 3600);
+})();
 (function () {
   var j = document.getElementById('startJinja');
+  if (window.HZ_OWARI) j.hidden = document.getElementById('obi').hidden = true;
   var t = setInterval(function () {
     if (!(window.HZ && window.HZ.asobi && window.HZ.asobi.ready)) return;
     clearInterval(t); j.disabled = false;
@@ -231,21 +284,21 @@ window.HZ_SORA_E = { asa: 'asa', hiru: 'usugumo_hiru', yuugata: 'yuugata', tasog
   j.addEventListener('click', function () { document.getElementById('start').click(); window.HZ.asobi.tobu('jinja'); });
 })();
 </script>
-<script src="lib/three.min.js"></script>
-<script src="hikarizaka_kiso.js"></script>
-<script src="hikarizaka_sekkei.js"></script>
-<script src="hikarizaka_chikei.js"></script>
-<script src="buhin/buhin_hikari.js"></script>
-<script src="buhin/buhin_kiso.js"></script>
-<script src="buhin/buhin_futsuu.js"></script>
-<script src="hikarizaka_kukaku.js"></script>
-<script src="hikarizaka_atari.js"></script>
-<script src="hikarizaka_naka.js"></script>
-<script src="hikarizaka_machi.js"></script>
-<script src="hikarizaka_mori.js"></script>
-<script src="hikarizaka_aruku.js"></script>
-<script src="hikarizaka_chizu.js"></script>
-<script src="hikarizaka.js"></script>
-<script src="ugoki.js"></script>
+<script src="lib/three.min.js" onload="HZ_SUSUMI('dougu')"></script>
+<script src="hikarizaka_kiso.js" onload="HZ_SUSUMI('dougu')"></script>
+<script src="hikarizaka_sekkei.js" onload="HZ_SUSUMI('dougu')"></script>
+<script src="hikarizaka_chikei.js" onload="HZ_SUSUMI('dougu')"></script>
+<script src="buhin/buhin_hikari.js" onload="HZ_SUSUMI('dougu')"></script>
+<script src="buhin/buhin_kiso.js" onload="HZ_SUSUMI('dougu')"></script>
+<script src="buhin/buhin_futsuu.js" onload="HZ_SUSUMI('dougu')"></script>
+<script src="hikarizaka_kukaku.js" onload="HZ_SUSUMI('dougu')"></script>
+<script src="hikarizaka_atari.js" onload="HZ_SUSUMI('dougu')"></script>
+<script src="hikarizaka_naka.js" onload="HZ_SUSUMI('dougu')"></script>
+<script src="hikarizaka_machi.js" onload="HZ_SUSUMI('dougu')"></script>
+<script src="hikarizaka_mori.js" onload="HZ_SUSUMI('dougu')"></script>
+<script src="hikarizaka_aruku.js" onload="HZ_SUSUMI('dougu')"></script>
+<script src="hikarizaka_chizu.js" onload="HZ_SUSUMI('dougu')"></script>
+<script src="hikarizaka.js" onload="HZ_SUSUMI('dougu')"></script>
+<script src="ugoki.js" onload="HZ_SUSUMI('dougu')"></script>
 </body>
 </html>

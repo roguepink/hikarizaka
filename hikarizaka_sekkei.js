@@ -5,11 +5,27 @@
   SK.BAN = 2;
   function getJSON(path, nashiOK) {
     return fetch(path).then(function (r) {
+      if (window.HZ_SUSUMI) window.HZ_SUSUMI('sekkei', 0);
       if (!r.ok) { if (nashiOK) return null; throw new Error(path + ' が読めない'); }
       return r.json();
     }).catch(function (e) { if (nashiOK) return null; throw e; });
   }
   SK.getJSON = getJSON;
+  SK.susumu = function (L) { L.forEach(function (d) { var r = d[2](); if (Array.isArray(r)) SK.susumu(r); }); };
+  SK.susumuYukkuri = function (L, tsutaeru) {
+    var Y = [];
+    function ireru(M, a, b) { var w = 0, x = a, N = []; M.forEach(function (d) { w += d[0]; }); M.forEach(function (d) { var y = x + (b - a) * d[0] / (w || 1); N.push([d, x, y]); x = y; }); Y = N.concat(Y); }
+    ireru(L, 0, 1);
+    return new Promise(function (ok, dame) {
+      (function mata() {
+        try {
+          var t = performance.now();
+          while (Y.length && performance.now() - t < 40) { var q = Y.shift(), r = q[0][2](); if (Array.isArray(r)) ireru(r, q[1], q[2]); else tsutaeru(q[2], Y.length ? (Y[0][0][1] || q[0][1]) : q[0][1]); }
+        } catch (e) { dame(e); return; }
+        if (Y.length) setTimeout(mata, 0); else ok();
+      })();
+    });
+  };
   function ichiran(S) {
     var out = [];
     (S.machi['建物'] || []).forEach(function (r) { out.push(r); });
@@ -48,6 +64,7 @@
       for (var i = 0; i < L.length; i++) if (L[i].id === n.id) { L[i] = t2; return; }
       L.push(t2);
     });
+    if (K['カメラを消す'] && S.cameras) S.cameras['カメラ'] = S.cameras['カメラ'].filter(function (c) { return K['カメラを消す'].indexOf(c.id) < 0; });
     (K['カメラを足す'] || []).forEach(function (c) { if (S.cameras && S.cameras['カメラ']) S.cameras['カメラ'].push(c); });
     (K['部品ファイル'] || []).forEach(function (f) { (S.kawariJS = S.kawariJS || []).push(f); }); if (K['字'] && S.moji && S.moji['字']) Object.keys(K['字']).forEach(function (k) { S.moji['字'][k] = K['字'][k]; });
     if (K['中の差しかえ']) { S.nakaKawari = S.nakaKawari || {}; Object.keys(K['中の差しかえ']).forEach(function (id) { var o = S.nakaKawari[id] = S.nakaKawari[id] || {}; Object.keys(K['中の差しかえ'][id]).forEach(function (n) { o[n] = K['中の差しかえ'][id][n]; }); }); }
@@ -110,6 +127,13 @@
     });
   };
   SK.scripts = function (list) {
+    if (window.HZ_SUSUMI) return new Promise(function (ok) {
+      var n = 0; if (!list.length) ok();
+      list.forEach(function (src) {
+        var s = document.createElement('script'), sunda = function () { n++; if (list.length > 3) window.HZ_SUSUMI('buhin', n / list.length); if (n === list.length) ok(); };
+        s.async = false; s.onload = sunda; s.onerror = function () { console.warn('部品ファイルが読めない', src); sunda(); }; s.src = src; document.head.appendChild(s);
+      });
+    });
     return list.reduce(function (p, src) {
       return p.then(function () {
         return new Promise(function (res) {

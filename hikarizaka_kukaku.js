@@ -107,11 +107,11 @@
     KK.chikeiKazu = n; KK.chikeiNamae = out;
     return n;
   };
-  KK.buildAll = function () {
+  KK.buildAll = function () { HZ.sekkei.susumu(KK.buildAllDan()); };
+  KK.buildAllDan = function () {
     if (KK.CHIKEI_IRERU !== false && group) KK.chikeiIre(group);
     list.forEach(function (c) { superOf(c).cells.push(c); });
-    list.forEach(function (c) { show(c, eiga ? 'A' : (Q['はじめの段'] || 'B')); });
-    komonoBuild();
+    return list.map(function (c) { return [1, '家とお店を建てています', function () { show(c, eiga ? 'A' : (Q['はじめの段'] || 'B')); }]; }).concat([[1, '', komonoBuild]]);
   };
   var _fr = new THREE.Frustum(), _fs = null, _pm = new THREE.Matrix4();
   KK.kiru = function (camera, sun) {

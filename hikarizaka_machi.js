@@ -2,12 +2,15 @@
   'use strict';
   var HZ = window.HZ, CH = HZ.chikei, BU = HZ.buhin, V3 = THREE.Vector3;
   var MC = HZ.machi = {};
-  MC.build = function (scene, S, opt) {
-    var HQ = opt.hinshitsu, t0 = performance.now();
-    var mats = BU.makeMats(); BU.makeMoji(S);
+  MC.build = function (scene, S, opt) { var o = {}; HZ.sekkei.susumu(MC.buildDan(scene, S, opt, o)); return o; };
+  MC.buildDan = function (scene, S, opt, out) {
+    var HQ = opt.hinshitsu, t0 = performance.now(), mats, root, core, rows = [];
+    return [[5, '看板の字を書いています', function () {
+    mats = BU.makeMats(); BU.makeMoji(S);
     MC.mats = mats;
-    var root = new THREE.Group(); root.name = '町'; scene.add(root); MC.root = root;
-    var core = CH.makeCore(mats);
+    root = new THREE.Group(); root.name = '町'; scene.add(root); MC.root = root;
+    }], [8, '坂道と石段を作っています', function () {
+    core = CH.makeCore(mats);
     core.meshes.forEach(function (m) {
       if (m.userData.ami) { m.material = mats.ami; m.castShadow = false; root.add(m); return; }
       m.material = mats.kabe;
@@ -15,11 +18,11 @@
       if (m.name === '階段') { var h2 = m.geometry.attributes.hikari; for (var j = 0; j < h2.count; j++) h2.setY(j, BU.MOYOU['石畳'].i / 16); m.castShadow = true; }
       root.add(m);
     });
+    }], [14, '海と山を広げています', function () {
     var ground = CH.makeGround(HQ['地面']); HZ.hikari.attr(ground.geometry, 0); ground.material = mats.kabe; scene.add(ground);
     ground.castShadow = !!HQ['地面が影を落とす'];
     if (!ground.castShadow && HQ['影だけの地面']) scene.add(CH.makeKageJimen(HQ['影だけの地面']));
     MC.ground = ground; MC.kawa = core.kawa;
-    var rows = [];
     function add(r, basho) { if (basho) r._basho = basho; rows.push(r); }
     (S.machi['建物'] || []).forEach(function (r) { add(r); });
     Object.keys(S.basho).forEach(function (b) { (S.basho[b]['建物'] || []).forEach(function (r) { add(r, b); }); });
@@ -28,16 +31,19 @@
     (S.tashi || []).forEach(function (r) { add(r); });
     if (opt.shiken === 'komono') shikenKomono(S).forEach(function (r) { add(r); });
     MC.rows = rows;
+    }], [2, '家とお店を建てています', function () {
     HZ.naka.init(S, HQ);
     HZ.kukaku.init(HQ, root, mats, opt.eiga);
     rows.forEach(function (r) { HZ.kukaku.add(r); });
-    HZ.kukaku.buildAll();
+    }], [56, '家とお店を建てています', function () { return HZ.kukaku.buildAllDan(); }], [4, '街灯をつけています', function () {
     MC.atariKazu = HZ.atari.tsukuru(rows);
     glowPoints(scene);
+    }], [11, '木を植えています', function () {
     var forest = HZ.mori.tsukuru(scene, [], moriBase(), moriCols(), HQ['森'] || {});
     MC.forest = forest;
     MC.ms = Math.round(performance.now() - t0);
-    return { forest: forest };
+    out.forest = forest;
+    }]];
   };
   var GLOW = null;
   function glowPoints(scene) {

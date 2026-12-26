@@ -42,7 +42,7 @@
   function mai(dt, view) {
     t = (t + dt) % 3600; acc += dt; if (acc < 0.05) return false; acc = 0;
     var c = B.camera.position, naka = view === 'walk' && B.naka(), yoru = !!YORU[B.jikan()];
-    KAMOME.visible = !naka && !yoru && c.x > 120 && view === 'walk'; YUGE.visible = !naka && Math.abs(c.x + 15) < 22 && Math.abs(c.z - 145) < 22; YUKI.visible = yuki && !naka && view === 'walk';
+    KAMOME.visible = !naka && !yoru && c.x > 120 && view === 'walk'; YUGE.visible = !window.HZ_OWARI && !naka && Math.abs(c.x + 15) < 22 && Math.abs(c.z - 145) < 22; YUKI.visible = yuki && !naka && view === 'walk';
     if (KAMOME.visible) tobu(c); if (YUGE.visible) kotei(YUGE); if (YUKI.visible) { YUKI.material.uniforms.uC.value.copy(c); kotei(YUKI); }
     return KAMOME.visible || YUGE.visible || YUKI.visible;
   }

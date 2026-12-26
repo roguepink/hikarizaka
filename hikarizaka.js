@@ -85,12 +85,19 @@
     return Promise.all([fontReady, Promise.race([junbi, maxWait])]);
   }).then(function () {
     setTimeout(function () {
-      try { build(); } catch (e) { fail(e.message); console.error(e); return; }
+      if (window.HZ_SUSUMI) {
+        HZ.sekkei.susumuYukkuri([[92, '', function () { return buildDan(); }], [8, '門を開けています', start]], function (p, t) { window.HZ_SUSUMI('tateru', p, t); })
+          .then(function () { say(''); }, function (e) { fail(e.message); console.error(e); });
+        return;
+      }
+      try { HZ.sekkei.susumu(buildDan()); } catch (e) { fail(e.message); console.error(e); return; }
       say('');
       start();
     }, 20);
   }).catch(function (e) { fail('読み込み: ' + e.message); console.error(e); });
-  function build() {
+  function buildDan() {
+    var out = {};
+    return [[4, '空を塗っています', function () {
     HZ.REV = false;
     if (qp('fukasa') !== 'log') { try { var tc = document.createElement('canvas').getContext('webgl2'); HZ.REV = !!(tc && tc.getExtension('EXT_clip_control')); var lc = tc && tc.getExtension('WEBGL_lose_context'); if (lc) lc.loseContext(); } catch (e) { HZ.REV = false; } }
     try { renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: !HZ.REV, reversedDepthBuffer: HZ.REV, preserveDrawingBuffer: KAKIDASHI || SATSUEI, alpha: KAKIDASHI }); }
@@ -115,6 +122,7 @@
     sun.shadow.autoUpdate = false;
     scene.add(sun); scene.add(sun.target);
     makeSky();
+    }], [5, '地面をならしています', function () {
     HZ.chikei.init(SET);
     seaU = {
       cNear: { value: new THREE.Color() }, cFar: { value: new THREE.Color() }, cHor: { value: new THREE.Color() },
@@ -123,7 +131,11 @@
     };
     try { namiBake(); } catch (e) { console.warn('岸の白い波の絵が作れない', e); NAMI = null; }
     var sea = HZ.chikei.makeSea(seaU); sea.material = umiMat(seaU); scene.add(sea); HZ.umi = sea;
-    var out = HZ.machi.build(scene, SET, { hinshitsu: HQ, eiga: KAKIDASHI, shiken: Q_SHIKEN });
+    }], [80, '', function () {
+      var o = { hinshitsu: HQ, eiga: KAKIDASHI, shiken: Q_SHIKEN };
+      if (window.HZ_SUSUMI) return HZ.machi.buildDan(scene, SET, o, out);
+      out = HZ.machi.build(scene, SET, o);
+    }], [3, '遠くの島を浮かべています', function () {
     HZ.mori.setRenderer(renderer);
     (HZ.mori.meshes || []).forEach(function (m) { if (m.material && m.material.isMeshLambertMaterial) HZ.hikari.patch(m.material); });
     riverU = { cNear: { value: new THREE.Color() }, cFar: { value: new THREE.Color() }, cHor: { value: new THREE.Color() }, sunDir: seaU.sunDir, sunCol: seaU.sunCol, glit: { value: 0.6 }, fogC: seaU.fogC, fogD: seaU.fogD, kawa: { value: 1 }, camFw: seaU.camFw, mokei: seaU.mokei };
@@ -145,7 +157,7 @@
       frame: function () { renderFrame(); } };
     nakaRoot = new THREE.Group(); nakaRoot.name = '中'; scene.add(nakaRoot);
     window.addEventListener('resize', onResize);
-    onResize();
+    }], [8, '光と影を合わせています', onResize]];
   }
   var kumoG = null, kumoU = null, KUMO_SEED = 1, SORA = null, SORA_SEED = 1;
   function makeSky() {
