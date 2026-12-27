@@ -22,7 +22,7 @@
     function bw(w) { return w * ((BQ['はば'] || 0.2) - n * (BQ['せまく'] || 0.012)); }
     function bpos(w, h) { var G = geo(w, h), amp = (G.x1 - G.x0) / 2 - bw(w) / 2 - 6; return w / 2 + amp * (0.82 * Math.sin(ph) + 0.18 * Math.sin(ph * 1.7 + 1)); }
     function sute() { if (k && k.parentNode) k.parentNode.removeChild(k); k = null; }
-    function kamae() { dan = 'kamae'; ball = null; frozen = false; ph = Math.random() * 6; S.iu((n + 1) + '本目 ' + (Q['せつめい'] || 'ゴールの中を タッチ!')); S.botan([]); }
+    function kamae() { dan = 'kamae'; ball = null; frozen = false; ph = Math.random() * 6; S.iu(Q['せつめい'] || 'ゴールの中を トン'); S.botan([]); }
     function hajime() { sute(); n = 0; atari = 0; sumiN = 0; kekka = []; kamae(); }
     function nageru(tx, ty) {
       if (dan !== 'kamae') return; var w = S.w, h = S.h, G = geo(w, h), gh = G.b - G.t, gw = G.x1 - G.x0, bxn = bpos(w, h), J = BQ['ブレ'] || 9, bh = gh * 0.55, bww = bw(w), kind;
@@ -41,10 +41,8 @@
     function owari() {
       dan = 'owari'; ball = null; S.iu(''); if (atari > saikou) { saikou = atari; C.oboe('pk', saikou); }
       var R = Q['けっか'] || {}, t = atari >= N ? R['全部'] : atari >= Math.ceil(N * 0.6) ? R['多い'] : atari >= 1 ? R['少し'] : R['なし'];
-      k = S.naka(); k.id = 'pkKami'; k.style.cssText = 'top:' + Math.round(S.h * 0.3) + 'px;bottom:96px;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;display:flex;flex-direction:column;gap:10px;font-size:17px;line-height:1.75;font-weight:600;text-align:center;word-break:keep-all;overflow-wrap:anywhere';
-      el('div', k, N + '本中', 'font-size:16px;color:#5d4c40'); el('div', k, atari + '本', 'font-size:44px;line-height:1.2;color:#c23a2a;font-weight:800');
-      el('div', k, kekka.map(function (o) { return o ? '○' : '×'; }).join(' '), 'font-size:22px;letter-spacing:.2em;color:#22335c'); el('div', k, t || '');
-      if (sumiN) el('div', k, 'ナイスコース ' + sumiN + '本', 'font-size:16px;color:#22335c'); el('div', k, 'これまでの 一番: ' + saikou + '本', 'font-size:16px;color:#5d4c40');
+      k = S.naka(); k.id = 'pkKami'; k.style.cssText = 'top:' + Math.round(S.h * 0.34) + 'px;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;display:flex;flex-direction:column;gap:10px;font-size:17px;line-height:1.75;font-weight:600;text-align:center;word-break:keep-all;overflow-wrap:anywhere';
+      el('div', k, kekka.map(function (o) { return o ? '○' : '・'; }).join(' '), 'font-size:40px;letter-spacing:.2em;color:#c23a2a'); el('div', k, t || '');
       if (atari >= N) fb.dasu(S.w / 2, S.h * 0.25, 60); C.sumi();
       S.botan([{ t: 'もう一度', f: hajime, id: 'pkMou' }, { t: 'とじる', f: function () { S.tojiru(); }, omo: true, id: 'pkToji' }]);
     }

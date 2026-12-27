@@ -2,7 +2,6 @@
   'use strict';
   var HZ = window.HZ, KIT = HZ.asobiKit; HZ.asobiMono = HZ.asobiMono || {};
   var IRO = KIT.IRO, ji = KIT.ji, maru = KIT.maru, kaku = KIT.kaku, ease = KIT.ease, cl = KIT.cl, rnd = KIT.rnd;
-  function el(tag, par, txt, css) { var e = document.createElement(tag); if (txt != null) e.textContent = txt; if (css) e.style.cssText = css; if (par) par.appendChild(e); return e; }
   function lerp(a, b, t) { return a + (b - a) * t; }
   var TAMA = { '白': ['#fbfbf6', '#c9c9bf'], '赤': ['#ee5a48', '#a31f14'], '青': ['#5b9be8', '#1f4f9c'], '緑': ['#5fc77d', '#1f7a3b'], '金': ['#ffe27a', '#c78f12'] };
   function tama(g, x, y, r, iro, sh) {
@@ -52,49 +51,35 @@
   HZ.asobiMono.fukubiki = function (C) {
     var D = C.D['福引き'] || {}, TM = D['玉'] || [{ '色': '白', '重さ': 1, '品': 'ティッシュ', '絵': 'tissue', 'ひとこと': '' }], MAX = D['一日'] || 3;
     var S = KIT.hiraku({ dai: D['題'] || C.m['名'], tojita: C.tojita }), fb = KIT.fubuki();
-    var dan = 'mawasu', st = 0, th = 0, vel = 0, spun = 0, auto = 0, oku = -1, ata = null, pops = [], naka = null, kane_n = 0, koron = false, i;
+    var dan = 'mawasu', st = 0, th = 0, vel = 0, spun = 0, auto = 0, oku = -1, ata = null, pops = [], kane_n = 0, koron = false, owari = false, i;
     var NEED = Math.PI * 3;
     function kyo() { var a = C.oboe('fukubiki'); return (a && a.d === KIT.kyou()) ? a : { d: KIT.kyou(), n: 0 }; }
     function nokori() { return Math.max(0, MAX - kyo().n); }
     function erabu() { var sum = 0, j; for (j = 0; j < TM.length; j++) sum += TM[j]['重さ'] || 1; var r = Math.random() * sum; for (j = 0; j < TM.length; j++) { r -= TM[j]['重さ'] || 1; if (r <= 0) return j; } return 0; }
+    function toji() { return { t: 'とじる', f: function () { S.tojiru(); }, id: 'fukuToji' }; }
     function botan() {
-      var sn = { t: '🎁 しなもの', f: shinaMise, id: 'fukuShina' };
-      if (dan === 'mawasu') S.botan([{ t: '🔔 まわす', f: mawasu, omo: true, id: 'fukuMawasu' }, sn]);
-      else if (dan === 'miseru') S.botan(nokori() > 0 ? [{ t: 'もう1回 まわす', f: mou, omo: true, id: 'fukuMou' }, sn, { t: 'とじる', f: function () { S.tojiru(); }, id: 'fukuToji' }] : [sn, { t: 'とじる', f: function () { S.tojiru(); }, omo: true, id: 'fukuToji' }]);
-      else if (dan === 'ashita') S.botan([sn, { t: 'とじる', f: function () { S.tojiru(); }, omo: true, id: 'fukuToji' }]);
+      if (dan === 'mawasu') S.botan([{ t: 'まわす', f: mawasu, omo: true, id: 'fukuMawasu' }]);
+      else if (dan === 'miseru') S.botan(nokori() > 0 ? [{ t: 'もう1回', f: mou, omo: true, id: 'fukuMou' }, toji()] : [toji()]);
+      else if (dan === 'ashita') S.botan([toji()]);
       else S.botan([]);
     }
     function iu(t) {
       if (t) { S.iu(t); return; }
-      if (dan === 'mawasu') S.iu('なぞって まわそう(あと ' + nokori() + '回)');
-      else if (dan === 'ashita') S.iu(D['また明日'] || 'きょうは おしまい。また あした!');
+      if (dan === 'mawasu') S.iu(D['案内'] || 'まわして 玉を 出そう');
+      else if (dan === 'ashita') S.iu(D['また明日'] || 'また あした!');
       else if (dan === 'deru') S.iu('なにが でるかな…');
     }
     function setDan(d) { dan = d; st = 0; botan(); iu(); }
     function mawasu() { if (dan !== 'mawasu' || nokori() < 1) return; auto = 2.0; }
-    function mou() { if (naka) return; ata = null; spun = 0; vel = 0; setDan('mawasu'); }
+    function mou() { ata = null; spun = 0; vel = 0; setDan('mawasu'); }
     function dasu() {
-      var k = kyo(); k.n++; C.oboe('fukubiki', k); ata = TM[oku >= 0 ? oku : erabu()]; oku = -1; auto = 0; vel = 0; spun = 0; C.sumi(); koron = false; setDan('deru');
+      var k = kyo(); k.n++; C.oboe('fukubiki', k); ata = TM[oku >= 0 ? oku : erabu()]; oku = -1; auto = 0; vel = 0; spun = 0; C.sumi(); koron = false; owari = nokori() < 1; setDan('deru');
     }
     function miseru() {
       setDan('miseru'); iu(ata['ひとこと'] || ''); kane_n = 0;
       if (ata['鐘']) fb.dasu(S.w / 2, S.h * 0.34, ata['特賞'] ? 70 : 34, ata['特賞'] ? ['#ffe27a', '#fff8ea', '#c23a2a', '#d8a740'] : null);
     }
-    function shinaMise() {
-      if (naka) return;
-      naka = S.naka(); naka.id = 'fukuNaka'; naka.style.cssText = 'top:124px;bottom:92px;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;display:flex;flex-direction:column;gap:8px';
-      el('div', naka, 'しなもの(玉の 色)', 'font-weight:700;font-size:19px;color:#22335c');
-      var sum = 0, j; for (j = 0; j < TM.length; j++) sum += TM[j]['重さ'] || 1;
-      TM.forEach(function (q) {
-        var r = el('div', naka, '', 'display:flex;align-items:center;gap:12px;background:#fbf6ea;border:2px solid #e3c98a;border-radius:12px;padding:6px 12px;min-height:54px;flex:none');
-        var cv = el('canvas', r); cv.width = 56; cv.height = 56; cv.style.cssText = 'width:28px;height:28px;flex:none'; tama(cv.getContext('2d'), 28, 28, 22, q['色'], 0);
-        var t = el('div', r, '', 'flex:1;line-height:1.35;font-size:17px;font-weight:700'); el('div', t, q['色'] + 'の 玉:' + q['品']);
-        if (q['特賞']) el('div', t, 'とくべつ! ごくまれに 出ます', 'font-size:15px;color:#a3281c;font-weight:600');
-      });
-      el('div', naka, (D['はり紙'] || 'ひとり 3回まで') + '(きょうは あと ' + nokori() + '回)', 'color:#5d4c40;font-size:16px;flex:none'); if (D['ことわり']) el('div', naka, D['ことわり'], 'color:#5d4c40;font-size:14px;flex:none');
-      S.botan([{ t: 'もどる', f: function () { if (naka && naka.parentNode) naka.parentNode.removeChild(naka); naka = null; botan(); }, omo: true, id: 'fukuShinaToji' }]);
-    }
-    function lay(w, h) { var R = cl(Math.min((w - 96) / 2.4, (h - 96 - 124 - 58 - 40 - 110) / 2.1), 66, 150), cy = 124 + 58 + R + 40; return { R: R, cx: R + 22, cy: cy, tY: cy + R * 1.1 }; }
+    function lay(w, h) { var R = cl(Math.min((w - 96) / 2.4, (h - 96 - 124 - 58 - 40 - 124) / 2.1), 66, 150), cy = 124 + 58 + R + 40; return { R: R, cx: R + 22, cy: cy, tY: cy + R * 1.1 }; }
     function ga(g, w, h, t) {
       var gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#fde9c8'); gr.addColorStop(0.5, '#f9d9bd'); gr.addColorStop(1, '#efc7b0'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
       KIT.kumo(g, w * 0.25, 210, w * 0.6, 'rgba(255,255,255,.55)'); KIT.kumo(g, w * 0.85, 300, w * 0.5, 'rgba(255,255,255,.4)');
@@ -133,7 +118,10 @@
       g.fillStyle = '#7a5534'; g.fillRect(8, 164, 10, tY - 164); g.fillRect(w - 18, 164, 10, tY - 164);
       g.fillStyle = '#8e2318'; g.fillRect(0, tY + 10, w, h - tY); g.fillStyle = '#fbf6ea'; for (i = 0; i < 6; i++) g.fillRect(i * w / 5 - 16, tY + 14, 20, h - tY); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, tY + 10, w, 12);
       var gt = g.createLinearGradient(0, tY - 6, 0, tY + 14); gt.addColorStop(0, '#b98a58'); gt.addColorStop(1, '#8a5f36'); g.fillStyle = gt; g.fillRect(0, tY - 6, w, 20);
-      var py = tY + 40, rock = Math.sin(t * 1.4) * 0.02; g.save(); g.translate(w * 0.5, py); g.rotate(rock); g.fillStyle = '#fffdf3'; g.shadowColor = 'rgba(40,10,5,.4)'; g.shadowBlur = 8; g.fillRect(-92, 0, 184, 78); g.restore(); g.save(); g.translate(w * 0.5, py); g.rotate(rock); g.strokeStyle = IRO.shu; g.lineWidth = 2.5; g.strokeRect(-86, 5, 172, 68); ji(g, D['はり紙'] || 'ひとり 3回まで', 0, D['ことわり'] ? 30 : 40, D['ことわり'] ? 26 : 30, IRO.shu, { f: KIT.MIN, haba: 156 }); if (D['ことわり']) { ji(g, 'あそびの 福引きです', 0, 53, 12.5, '#5d4c40', { haba: 160 }); ji(g, '(品物は もらえません)', 0, 66, 11.5, '#5d4c40', { haba: 160 }); } maru(g, 0, 2, 4, '#c23a2a'); g.restore();
+      var py = tY + 26, rock = Math.sin(t * 1.4) * 0.02, pw = Math.min(228, w - 36), kw = D['ことわり'] || ['あそびの 福引きです', '(品物は もらえません)'];
+      g.save(); g.translate(w * 0.5, py); g.rotate(rock); g.fillStyle = '#fffdf3'; g.shadowColor = 'rgba(40,10,5,.4)'; g.shadowBlur = 8; g.fillRect(-pw / 2, 0, pw, 94); g.shadowBlur = 0;
+      g.strokeStyle = IRO.shu; g.lineWidth = 2.5; g.strokeRect(-pw / 2 + 5, 5, pw - 10, 84);
+      ji(g, D['はり紙'] || 'ひとり 3回まで', 0, 27, 25, IRO.shu, { f: KIT.MIN, haba: pw - 30 }); ji(g, kw[0], 0, 55, 16, '#5d4c40', { haba: pw - 30 }); ji(g, kw[1], 0, 76, 16, '#5d4c40', { haba: pw - 30 }); maru(g, 0, 2, 4, '#c23a2a'); g.restore();
       g.fillStyle = '#7a5534'; g.beginPath(); g.moveTo(cx - R * 0.75, tY - 6); g.lineTo(cx - R * 0.5, cy + R * 0.82); g.lineTo(cx - R * 0.1, cy + R * 0.82); g.lineTo(cx - R * 0.1, tY - 6); g.closePath(); g.fill(); g.beginPath(); g.moveTo(cx + R * 0.9, tY - 6); g.lineTo(cx + R * 0.7, cy + R * 0.7); g.lineTo(cx + R * 0.3, cy + R * 0.7); g.lineTo(cx + R * 0.3, tY - 6); g.closePath(); g.fill();
       if (dan === 'mawasu') {
         if (auto > 0) { auto -= dt; var sp = 8 * Math.min(1, (2.0 - auto) / 0.3) * Math.min(1, auto / 0.4 + 0.25); th += sp * dt; spun += sp * dt; }
@@ -150,30 +138,26 @@
         tama(g, bx, by, r, ata['色'], t); if (st >= 1.55) miseru();
       }
       if (dan === 'miseru') {
-        var k = ease(st / 0.45), cw = w * 0.84, ch = Math.min(h - 124 - 120, 400), cxx = w / 2, cyy = 124 + 60 + ch / 2 + 8;
+        var k = ease(st / 0.45), cw = w * 0.84, ch = Math.min(h - 228, 420), cxx = w / 2, cyy = 128 + ch / 2;
         g.save(); g.globalAlpha = k; g.translate(cxx, cyy); g.scale(0.85 + 0.15 * k, 0.85 + 0.15 * k);
         g.shadowColor = 'rgba(60,30,10,.35)'; g.shadowBlur = 14; g.fillStyle = '#fffaf0'; kaku(g, -cw / 2, -ch / 2, cw, ch, 20); g.fill(); g.shadowBlur = 0; g.strokeStyle = ata['特賞'] ? '#e9b83c' : IRO.kin; g.lineWidth = ata['特賞'] ? 6 : 3.5; g.stroke();
         ji(g, ata['特賞'] ? '特賞!' : ata['鐘'] ? 'あたり!' : ata['色'] + 'の 玉', 0, -ch / 2 + 36, ata['特賞'] ? 40 : 30, ata['特賞'] ? '#c78f12' : IRO.shu, { f: KIT.MIN, fuchi: ata['特賞'] ? '#fff2cf' : null, fw: 6 });
         tama(g, -cw / 2 + 52, -ch / 2 + 70, 22, ata['色'], t);
         shina(g, ata['絵'], 0, 6 + Math.sin(t * 2.2) * 4, Math.min(1.9, cw / 190), t);
-        ji(g, ata['品'], 0, ch / 2 - 40, 22, IRO.sumi, { f: KIT.MIN, haba: cw - 30 });
+        ji(g, ata['品'], 0, ch / 2 - (owari ? 52 : 38), 22, IRO.sumi, { f: KIT.MIN, haba: cw - 30 }); if (owari) ji(g, D['また明日'] || 'また あした!', 0, ch / 2 - 20, 19, IRO.shu, { f: KIT.MIN });
         g.restore();
-        if (ata['鐘']) { var sw = Math.sin(t * 14) * 0.5 * Math.max(0, 1 - st / 2.4); kane(g, w * 0.84, 124 + 100, 1.0, sw); if (kane_n < 3 && st > kane_n * 0.7) { kane_n++; pops.push({ s: 'カランカラン', x: w * 0.46, y: cyy + ch / 2 - 84 + kane_n * 3, t: 0, col: '#ffe27a' }); } }
+        if (ata['鐘']) { var sw = Math.sin(t * 14) * 0.5 * Math.max(0, 1 - st / 2.4); kane(g, w * 0.84, 124 + 100, 1.0, sw); if (kane_n < 3 && st > kane_n * 0.7) { kane_n++; pops.push({ s: 'カランカラン', x: w * 0.5, y: cyy - ch / 2 + 100 + kane_n * 3, t: 0, col: '#ffe27a' }); } }
       }
       if (dan === 'ashita') {
         g.save(); g.translate(cx, cy); g.rotate(-0.06); g.fillStyle = '#fffdf3'; g.shadowColor = 'rgba(60,30,10,.4)'; g.shadowBlur = 8; kaku(g, -R * 0.95, -R * 0.55, R * 1.9, R * 1.1, 10); g.fill(); g.shadowBlur = 0; g.strokeStyle = IRO.shu; g.lineWidth = 3; g.stroke(); ji(g, 'きょうは おしまい', 0, -R * 0.18, 21, IRO.shu, { f: KIT.MIN, haba: R * 1.7 }); ji(g, 'また あした!', 0, R * 0.22, 26, IRO.sumi, { f: KIT.MIN, haba: R * 1.7 }); g.restore();
       }
-      if (dan === 'mawasu') {
-        var pr = cl(spun / NEED, 0, 1); g.strokeStyle = 'rgba(194,58,42,.25)'; g.lineWidth = 8; g.beginPath(); g.arc(cx + R * 0.17, cy - R * 0.1, R * 1.32, 0, 6.2832); g.stroke();
-        if (pr > 0) { g.strokeStyle = IRO.shu; g.lineWidth = 8; g.lineCap = 'round'; g.beginPath(); g.arc(cx + R * 0.17, cy - R * 0.1, R * 1.32, -1.5708, -1.5708 + pr * 6.2832); g.stroke(); }
-        if (spun < 0.5 && !S.osu && auto <= 0) { var ha = t * 2.2; g.fillStyle = IRO.shu; g.save(); g.translate(cx + R * 0.17 + Math.cos(ha) * R * 1.32, cy - R * 0.1 + Math.sin(ha) * R * 1.32); g.rotate(ha + Math.PI / 2); g.beginPath(); g.moveTo(0, -10); g.lineTo(9, 8); g.lineTo(-9, 8); g.closePath(); g.fill(); g.restore(); }
-      }
+      if (dan === 'mawasu' && spun < 0.5 && !S.osu && auto <= 0) { var ha = t * 2.2, hr = R * 1.32; g.fillStyle = IRO.shu; g.save(); g.translate(cx + R * 0.17 + Math.cos(ha) * hr, cy - R * 0.1 + Math.sin(ha) * hr); g.rotate(ha + Math.PI / 2); g.beginPath(); g.moveTo(0, -10); g.lineTo(9, 8); g.lineTo(-9, 8); g.closePath(); g.fill(); g.restore(); }
       fb.kaku(g, dt);
       for (i = pops.length - 1; i >= 0; i--) { var p = pops[i]; p.t += dt; if (p.t > 1.0) { pops.splice(i, 1); continue; } g.save(); g.globalAlpha = 1 - ease((p.t - 0.55) / 0.45); ji(g, p.s, p.x, p.y - p.t * 22, 30, p.col, { fuchi: 'rgba(60,30,10,.85)', fw: 6 }); g.restore(); }
     });
     var ang0 = 0, drag = false;
     function gc() { var L = lay(S.w, S.h); return { x: L.cx, y: L.cy, R: L.R }; }
-    S.on('down', function (p) { if (dan !== 'mawasu' || naka) return; var c = gc(), dx = p.x - c.x, dy = p.y - c.y; if (dx * dx + dy * dy < (c.R * 1.55) * (c.R * 1.55)) { drag = true; auto = 0; vel = 0; ang0 = Math.atan2(dy, dx); } });
+    S.on('down', function (p) { if (dan !== 'mawasu') return; var c = gc(), dx = p.x - c.x, dy = p.y - c.y; if (dx * dx + dy * dy < (c.R * 1.55) * (c.R * 1.55)) { drag = true; auto = 0; vel = 0; ang0 = Math.atan2(dy, dx); } });
     S.on('move', function (p) {
       if (!drag || !p.osu || dan !== 'mawasu') return; var c = gc(), a = Math.atan2(p.y - c.y, p.x - c.x), d = a - ang0; if (d > Math.PI) d -= 6.2832; if (d < -Math.PI) d += 6.2832; ang0 = a;
       th += d; spun += Math.abs(d); vel = d * 40; if (spun >= NEED) { drag = false; dasu(); }
@@ -187,7 +171,7 @@
         if (dan === 'deru') { st = 1.6; }
       }
     };
-    S.sute(function () { naka = null; pops = []; });
+    S.sute(function () { pops = []; });
     if (nokori() < 1) { setDan('ashita'); } else { botan(); iu(); }
   };
 })();

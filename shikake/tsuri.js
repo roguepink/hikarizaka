@@ -2,7 +2,6 @@
   'use strict';
   var HZ = window.HZ, KIT = HZ.asobiKit; HZ.asobiMono = HZ.asobiMono || {};
   var IRO = KIT.IRO, ji = KIT.ji, maru = KIT.maru, kaku = KIT.kaku, ease = KIT.ease, cl = KIT.cl, rnd = KIT.rnd;
-  function el(tag, par, txt, css) { var e = document.createElement(tag); if (txt != null) e.textContent = txt; if (css) e.style.cssText = css; if (par) par.appendChild(e); return e; }
   function lerp(a, b, t) { return a + (b - a) * t; }
   function ellip(g, x, y, rx, ry, col) { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), 0, 0, 6.2832); g.fill(); }
   function tail(g, x, y, L, hh, col, wag) { g.fillStyle = col; g.beginPath(); g.moveTo(x, y); g.lineTo(x - L * 0.2, y - hh + wag); g.quadraticCurveTo(x - L * 0.14, y + wag * 0.3, x - L * 0.2, y + hh + wag); g.closePath(); g.fill(); }
@@ -84,62 +83,31 @@
   HZ.asobiMono.tsuri = function (C) {
     var D = C.D['つり'] || {}, FS = D['魚'] || [{ '名': 'あじ', '重さ': 1, '色': ['#8fa4b0', '#e9eef0'], '形': 'ふつう', 'ひとこと': 'あじ。' }];
     var S = KIT.hiraku({ dai: D['題'] || C.m['名'], tojita: C.tojita }), fb = KIT.fubuki();
-    var dan = 'mae', st = 0, fish = null, cm = 0, shin = false, okuri = -1, wait = 3, nibble = 0, nibT = -1, hit = 0, need = 2, miss = 0, ph = 0, zone = 0.5, zw = 0.3, om = 2, fx = 0, fy = 0, ripples = [], pops = [], naka = null, kaeriT = 0, gulls = [], i;
+    var dan = 'mae', st = 0, fish = null, cm = 0, shin = false, okuri = -1, wait = 3, fx = 0, fy = 0, ripples = [], gulls = [], i;
     for (i = 0; i < 3; i++) gulls.push({ x: rnd(0, 400), y: rnd(150, 200), v: rnd(14, 26), p: rnd(0, 6) });
     function tameta() { var a = C.oboe('tsuri'); return a && typeof a === 'object' ? a : {}; }
     function erabu() { var sum = 0, j; for (j = 0; j < FS.length; j++) sum += FS[j]['重さ'] || 1; var r = Math.random() * sum; for (j = 0; j < FS.length; j++) { r -= FS[j]['重さ'] || 1; if (r <= 0) return j; } return 0; }
     function botan() {
-      var zk = { t: '📖 つった魚', f: zukan, id: 'tsuriZukan' };
-      if (dan === 'mae') S.botan([{ t: '🎣 なげる', f: nageru, omo: true, id: 'tsuriNageru' }, zk]);
-      else if (dan === 'matsu' || dan === 'hikari') S.botan([{ t: 'トン!(あげる)', f: ton, omo: true, id: 'tsuriTon' }]);
-      else if (dan === 'maki') S.botan([{ t: 'トン!', f: maku, omo: true, id: 'tsuriMaku' }]);
-      else if (dan === 'tsureta') S.botan([{ t: '🌊 海へ かえす', f: kaesu, omo: true, id: 'tsuriKaesu' }, zk]);
-      else if (dan === 'nigeta' || dan === 'owari') S.botan([{ t: '🎣 もういちど', f: mae, omo: true, id: 'tsuriMou' }, zk, { t: 'とじる', f: function () { S.tojiru(); }, id: 'tsuriToji' }]);
+      if (dan === 'mae') S.botan([{ t: 'なげる', f: nageru, omo: true, id: 'tsuriNageru' }]);
+      else if (dan === 'tsureta' || dan === 'nigeta') S.botan([{ t: 'もう一度', f: nageru, omo: true, id: 'tsuriMou' }, { t: 'とじる', f: function () { S.tojiru(); }, id: 'tsuriToji' }]);
       else S.botan([]);
     }
-    function setDan(d, ms) {
-      dan = d; st = 0; botan();
-      var m = { mae: 'つりざおを もって なげよう', nage: 'えいっ!', matsu: 'ウキを じっと 見てて…', hikari: 'ウキが しずんだ! いまだ!', maki: 'みどりの 所で トン!', kaesu: 'ばいばい!', owari: '海へ もどっていきました。また つりに きてね' };
-      S.iu(m[d] || ''); if (ms) S.iu(ms);
-    }
-    function target(w, h) { return { x: w * 0.68, y: Math.max(h * 0.46, 250) + (Math.sin(ph) * 0) }; }
-    function mae() { if (naka) return; fish = null; setDan('mae'); }
-    function nageru() { if (dan !== 'mae') return; setDan('nage'); }
+    function setDan(d, ms) { dan = d; st = 0; botan(); S.iu(ms != null ? ms : (D['ことば'] || {})[d] || ''); }
+    function target(w, h) { return { x: w * 0.68, y: Math.max(h * 0.46, 250) }; }
+    function nageru() { if (dan !== 'mae' && dan !== 'tsureta' && dan !== 'nigeta') return; fish = null; setDan('nage'); }
     function ton() {
-      if (dan === 'matsu') { nigeru('はやすぎた! さかなが びっくりして にげちゃった'); }
-      else if (dan === 'hikari') { fish = FS[okuri >= 0 ? okuri : erabu()]; okuri = -1; need = fish['大物'] ? 3 : 2; om = fish['大物'] ? 2.6 : fish['はずれ'] ? 1.6 : 2.0; zw = fish['大物'] ? 0.22 : 0.3; hit = 0; miss = 0; zone = rnd(0.25, 0.7); ph = 0; setDan('maki', fish['大物'] ? 'おもい! 3回 トン!' : 'ひいてる! みどりの 所で トン!'); ripple(fx, fy, 1); }
+      if (dan === 'matsu') nigeru(D['はやい'] || 'はやすぎた! にげられた');
+      else if (dan === 'hikari') tsureta();
     }
     function nigeru(msg) { setDan('nigeta', msg); fish = null; }
-    function maku() {
-      if (dan !== 'maki') return;
-      var u = 0.5 + 0.5 * Math.sin(ph);
-      if (u >= zone - zw / 2 && u <= zone + zw / 2) {
-        hit++; pops.push({ s: 'トン!', x: S.w / 2, y: S.h - 215, t: 0, col: '#fff2cf' }); ripple(fx, fy, 1);
-        if (hit >= need) { S.ato(350, tsureta); dan = 'maki2'; botan(); } else { zone = rnd(0.2, 0.75); S.iu('いい 感じ! あと ' + (need - hit) + '回'); }
-      } else { miss++; pops.push({ s: 'おしい', x: S.w / 2, y: S.h - 215, t: 0, col: '#ffd4cf' }); S.iu('おしい! みどりの 所で もういちど'); }
-    }
     function tsureta() {
-      var a = tameta(), nm = fish['名'], z = a[nm] || { n: 0, cm: 0 }; var dai = fish['大きさ']; cm = dai ? Math.round(rnd(dai[0], dai[1])) : 0;
-      shin = z.n === 0; z.n++; if (cm > z.cm) z.cm = cm; a[nm] = z; C.oboe('tsuri', a); C.sumi();
-      setDan('tsureta', (shin ? 'はじめて! ' : '') + fish['ひとこと']);
+      fish = FS[okuri >= 0 ? okuri : erabu()]; okuri = -1;
+      var a = tameta(), nm = fish['名'], dai = fish['大きさ'];
+      cm = dai ? Math.round(rnd(dai[0], dai[1])) : 0; shin = !a[nm]; a[nm] = 1; C.oboe('tsuri', a); C.sumi();
+      setDan('tsureta', fish['ひとこと']); ripple(fx, fy, 1);
       if (fish['大物']) fb.dasu(S.w / 2, S.h * 0.4, 50); else if (!fish['はずれ']) fb.dasu(S.w / 2, S.h * 0.4, 16);
     }
-    function kaesu() { if (dan !== 'tsureta') return; setDan('kaesu'); kaeriT = 0; }
     function ripple(x, y, big) { ripples.push({ x: x, y: y, t: 0, big: big }); }
-    function zukan() {
-      if (naka) return;
-      var a = tameta(), n = 0, j; for (j = 0; j < FS.length; j++) if (a[FS[j]['名']]) n++;
-      naka = S.naka(); naka.id = 'tsuriNaka'; naka.style.cssText = 'top:124px;bottom:92px;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;display:flex;flex-direction:column;gap:8px';
-      el('div', naka, 'つった魚(' + n + ' / ' + FS.length + ')', 'font-weight:700;font-size:19px;color:#22335c');
-      FS.forEach(function (f) {
-        var z = a[f['名']], row = el('div', naka, '', 'display:flex;align-items:center;gap:10px;background:' + (z ? '#e6f3f7' : '#ece6d8') + ';border-radius:10px;padding:4px 10px;min-height:56px;flex:none');
-        var cv = el('canvas', row); cv.width = 128; cv.height = 72; cv.style.cssText = 'width:64px;height:36px;flex:none'; var g = cv.getContext('2d'); sakana(g, f['形'], f['名'], 64, 38, 84, f['色'][0], f['色'][1], 0, false);
-        if (!z) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(70,60,50,.85)'; g.fillRect(0, 0, 128, 72); }
-        var t = el('div', row, '', 'flex:1;line-height:1.35'); el('div', t, z ? f['名'] : '？？？', 'font-weight:700;font-size:17px');
-        el('div', t, z ? ('つった数 ' + z.n + (z.cm ? ' ・ 最大 ' + z.cm + 'cm' : '')) : 'まだ つれていません', 'font-size:15px;color:#5d4c40');
-      });
-      S.botan([{ t: 'もどる', f: function () { if (naka && naka.parentNode) naka.parentNode.removeChild(naka); naka = null; botan(); }, omo: true, id: 'tsuriZukanToji' }]);
-    }
     function nami(g, w, y0, y1, t) {
       var k, x;
       for (k = 0; k < 7; k++) {
@@ -158,7 +126,7 @@
       g.restore();
     }
     S.mawasu(function (g, w, h, dt, t) {
-      st += dt; ph += dt * om; var hz = Math.max(Math.round(h * 0.3), 236), qY = h - 150, tip = { x: w * 0.5, y: Math.round(h * 0.36) }, tg = target(w, h), i, a;
+      st += dt; var hz = Math.max(Math.round(h * 0.3), 236), qY = h - 150, tip = { x: w * 0.5, y: Math.round(h * 0.36) }, tg = target(w, h), i, a;
       var gr = g.createLinearGradient(0, 0, 0, hz); gr.addColorStop(0, '#9fd3ea'); gr.addColorStop(1, '#f8efd9'); g.fillStyle = gr; g.fillRect(0, 0, w, hz);
       maru(g, w * 0.2, hz * 0.55, 30, 'rgba(255,240,200,.55)'); maru(g, w * 0.2, hz * 0.55, 22, '#fff2c0');
       KIT.kumo(g, w * 0.3 + Math.sin(t * 0.1) * 12, hz * 0.4, w * 0.5, 'rgba(255,255,255,.85)'); KIT.kumo(g, w * 0.8 - Math.sin(t * 0.08) * 10, hz * 0.7, w * 0.4, 'rgba(255,255,255,.7)');
@@ -170,22 +138,19 @@
       for (i = 0; i < gulls.length; i++) { var u = gulls[i]; u.x += u.v * dt; if (u.x > w + 30) { u.x = -30; u.y = rnd(150, hz - 10); } var fl = Math.sin(t * 5 + u.p) * 5, gy = u.y + Math.sin(t * 0.8 + u.p) * 6; g.strokeStyle = '#fbfbf8'; g.lineWidth = 2.6; g.lineCap = 'round'; g.beginPath(); g.moveTo(u.x - 11, gy + fl); g.quadraticCurveTo(u.x - 5, gy - 6, u.x, gy); g.quadraticCurveTo(u.x + 5, gy - 6, u.x + 11, gy + fl); g.stroke(); }
       var cx, cy, sink = 0;
       if (dan === 'mae') { cx = tip.x + Math.sin(t * 1.6) * 5; cy = tip.y + 60 + Math.sin(t * 2.3) * 3; }
-      else if (dan === 'nage') { var u2 = ease(st / 0.8); cx = lerp(tip.x, tg.x, u2); cy = lerp(tip.y + 60, tg.y, u2) - Math.sin(u2 * Math.PI) * 120; if (st >= 0.8) { ripple(tg.x, tg.y, 1); wait = rnd(1, 5); nibT = wait > 2.4 ? wait * 0.45 : -1; setDan('matsu'); } }
+      else if (dan === 'nage') { var u2 = ease(st / 0.8); cx = lerp(tip.x, tg.x, u2); cy = lerp(tip.y + 60, tg.y, u2) - Math.sin(u2 * Math.PI) * 120; if (st >= 0.8) { ripple(tg.x, tg.y, 1); wait = rnd(1.5, 4); setDan('matsu'); } }
       else { cx = tg.x; cy = tg.y; }
       if (dan === 'matsu') {
-        cy += Math.sin(t * 2.4) * 2.2; if (nibT > 0 && st > nibT && st < nibT + 0.35) { sink = Math.sin((st - nibT) / 0.35 * Math.PI) * 6; if (Math.random() < 0.12) ripple(cx, cy, 0); }
+        cy += Math.sin(t * 2.4) * 2.2; if (Math.random() < 0.02) ripple(cx, cy, 0);
         if (st >= wait) { setDan('hikari'); ripple(cx, cy, 1); }
-      } else if (dan === 'hikari') { sink = ease(st / 0.12) * 26; cy += Math.sin(t * 20) * 1; if (st > 1.2) nigeru('おそかった! さかなが にげちゃった'); }
-      else if (dan === 'maki' || dan === 'maki2') {
-        var pr = cl(hit / need, 0, 1); cx = lerp(tg.x, tip.x + 40, ease(pr) * 0.75) + Math.sin(t * 9) * 5 * (1 - pr); cy = lerp(tg.y, tip.y + 120, ease(pr) * 0.75); sink = dan === 'maki2' ? -4 : 8 + Math.sin(t * 8) * 3;
-        if (Math.random() < 0.15) ripple(cx + rnd(-10, 10), cy + 4, 0);
-      }
+      } else if (dan === 'hikari') { sink = ease(st / 0.12) * 26; cy += Math.sin(t * 20) * 1; if (st > 1.6) nigeru(D['おそい'] || 'おそかった! にげられた'); }
+      else if (dan === 'nigeta') { cy += Math.sin(t * 2.4) * 2.2; }
       fx = cx; fy = cy;
       if (dan === 'matsu' && wait - st < 1.2) { var sx2 = lerp(tg.x - 120, tg.x - 20, ease((st - (wait - 1.2)) / 1.2)); g.fillStyle = 'rgba(20,60,90,.28)'; g.beginPath(); g.ellipse(sx2, tg.y + 16, 28, 9, 0, 0, 6.2832); g.fill(); }
-      if (dan === 'hikari' || dan === 'maki') { g.fillStyle = 'rgba(20,60,90,.32)'; g.beginPath(); g.ellipse(cx + Math.sin(t * 10) * (dan === 'maki' ? 12 : 3), cy + 18, 30, 10, Math.sin(t * 10) * 0.2, 0, 6.2832); g.fill(); }
+      if (dan === 'hikari') { g.fillStyle = 'rgba(20,60,90,.32)'; g.beginPath(); g.ellipse(cx + Math.sin(t * 10) * 3, cy + 18, 30, 10, Math.sin(t * 10) * 0.2, 0, 6.2832); g.fill(); }
       for (i = ripples.length - 1; i >= 0; i--) { a = ripples[i]; a.t += dt; if (a.t > 1.1) { ripples.splice(i, 1); continue; } var r1 = a.t * (a.big ? 52 : 30); g.strokeStyle = 'rgba(255,255,255,' + (0.7 * (1 - a.t / 1.1)) + ')'; g.lineWidth = 2; g.beginPath(); g.ellipse(a.x, a.y + 2, r1, r1 * 0.3, 0, 0, 6.2832); g.stroke(); if (a.big) { g.beginPath(); g.ellipse(a.x, a.y + 2, r1 * 0.6, r1 * 0.18, 0, 0, 6.2832); g.stroke(); } }
-      if (dan !== 'tsureta' && dan !== 'kaesu') {
-        g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(tip.x, tip.y); var sag = (dan === 'maki' ? 4 : 22) + (dan === 'mae' ? 0 : 0); g.quadraticCurveTo((tip.x + cx) / 2, (tip.y + cy) / 2 + sag, cx, cy + sink - 30); g.stroke();
+      if (dan !== 'tsureta') {
+        g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(tip.x, tip.y); g.quadraticCurveTo((tip.x + cx) / 2, (tip.y + cy) / 2 + 22, cx, cy + sink - 30); g.stroke();
         uki(g, cx, cy, sink, t, dan === 'mae' || dan === 'nage');
       }
       g.fillStyle = '#b8b5ab'; g.fillRect(0, qY, w, h - qY); g.fillStyle = '#d6d3c8'; g.fillRect(0, qY, w, 14); g.fillStyle = 'rgba(70,70,60,.22)'; g.fillRect(0, qY + 14, w, 4);
@@ -197,56 +162,37 @@
         var jx = w * 0.82, jy = qY - 30; g.fillStyle = '#e8672a'; kaku(g, jx, jy, 20, 36, 6); g.fill(); kaku(g, jx + 24, jy, 20, 36, 6); g.fill(); g.fillStyle = '#c9521c'; g.fillRect(jx + 18, jy + 6, 8, 26);
         g.fillStyle = '#f4f1e4'; g.fillRect(jx, jy + 12, 20, 4); g.fillRect(jx + 24, jy + 12, 20, 4); g.fillStyle = '#2b2320'; g.fillRect(jx, jy + 24, 44, 3);
       })();
-      g.fillStyle = '#4b7ab0'; g.beginPath(); g.moveTo(w * 0.66, qY - 24); g.lineTo(w * 0.66 + 38, qY - 24); g.lineTo(w * 0.66 + 32, qY + 6); g.lineTo(w * 0.66 + 6, qY + 6); g.closePath(); g.fill(); g.strokeStyle = '#2e5282'; g.lineWidth = 2; g.stroke(); ellip(g, w * 0.66 + 19, qY - 24, 19, 4, '#8fc3ea');
+      g.fillStyle = '#4b7ab0'; g.beginPath(); g.moveTo(w * 0.66, qY - 24); g.lineTo(w * 0.66 + 38, qY - 24); g.lineTo(w * 0.66 + 32, qY + 6); g.lineTo(w * 0.66 + 6, qY + 6); g.closePath(); g.fill(); g.strokeStyle = '#2e5282'; g.lineWidth = 2; g.stroke(); g.fillStyle = '#8fc3ea'; g.beginPath(); g.ellipse(w * 0.66 + 19, qY - 24, 19, 4, 0, 0, 6.2832); g.fill();
       g.strokeStyle = '#5a3a24'; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(w * 0.08, qY + 22); g.quadraticCurveTo(w * 0.3, tip.y + 120, tip.x, tip.y); g.stroke();
       g.strokeStyle = '#a8794a'; g.lineWidth = 3; g.beginPath(); g.moveTo(w * 0.08, qY + 22); g.quadraticCurveTo(w * 0.3, tip.y + 120, tip.x, tip.y); g.stroke();
       g.fillStyle = '#2b2320'; kaku(g, w * 0.04, qY + 8, 40, 26, 10); g.fill(); maru(g, w * 0.04 + 12, qY + 21, 6, '#c9c2b0');
-      if (dan === 'maki' || dan === 'maki2') {
-        var gx = 30, gw = w - 60, gy = h - 206, gh = 38; g.fillStyle = 'rgba(251,246,234,.95)'; kaku(g, gx - 10, gy - 36, gw + 20, gh + 48, 14); g.fill(); g.strokeStyle = IRO.kin; g.lineWidth = 2; g.stroke();
-        ji(g, 'みどりの 所で トン!   ' + hit + ' / ' + need, w / 2, gy - 17, 17, IRO.sumi);
-        g.fillStyle = '#d7d0be'; kaku(g, gx, gy, gw, gh, 10); g.fill();
-        g.fillStyle = '#58b46b'; kaku(g, gx + gw * (zone - zw / 2), gy, gw * zw, gh, 8); g.fill(); g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(gx + gw * (zone - zw / 2) + 4, gy + 3, gw * zw - 8, 8);
-        var cu = gx + gw * (0.5 + 0.5 * Math.sin(ph)); g.fillStyle = '#c23a2a'; kaku(g, cu - 5, gy - 6, 10, gh + 12, 4); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.stroke();
-      }
-      if (dan === 'tsureta' || dan === 'kaesu') {
-        var kp = dan === 'tsureta' ? ease(st / 0.5) : 1, pw = w * 0.9, px = w * 0.05, py = 152, ph2 = h - 264; if (ph2 < 280) ph2 = 280;
-        g.save(); g.globalAlpha = dan === 'kaesu' ? 1 - ease(kaeriT / 0.4) : 1;
+      if (dan === 'tsureta') {
+        var kp = ease(st / 0.5), pw = w * 0.9, px = w * 0.05, py = 152, ph2 = h - 264; if (ph2 < 280) ph2 = 280;
         g.fillStyle = 'rgba(251,246,234,' + (0.98 * kp) + ')'; kaku(g, px, py, pw, ph2, 18); g.fill(); g.strokeStyle = IRO.kin; g.lineWidth = 3; g.stroke();
-        if (dan === 'tsureta') {
-          ji(g, fish['はずれ'] ? 'あらら…' : 'つれた!', w / 2, py + 34, 30, IRO.shu, { f: KIT.MIN });
-          var fl2 = fish['形'] === 'ながぐつ' || fish['形'] === 'わかめ' ? 0.46 : 0.62, fy2 = py + ph2 * 0.46 + Math.sin(t * 2) * 5;
-          for (i = 0; i < 6; i++) { var an = t * 1.2 + i * 1.05; g.fillStyle = 'rgba(255,230,150,' + (0.4 + 0.3 * Math.sin(t * 3 + i)) + ')'; g.beginPath(); g.arc(w / 2 + Math.cos(an) * w * 0.34, fy2 + Math.sin(an) * 50, 3.2, 0, 6.2832); g.fill(); }
-          sakana(g, fish['形'], fish['名'], w / 2, fy2, w * 0.6 * kp * (fish['大物'] ? 1.15 : 1) * (fl2 / 0.62 > 0.8 ? 1 : 0.8), fish['色'][0], fish['色'][1], t, false);
-          ji(g, fish['名'], w / 2, py + ph2 - 62, 34, IRO.sumi, { f: KIT.MIN });
-          ji(g, cm ? cm + ' センチ' : (fish['はずれ'] ? 'だれかの わすれもの?' : ''), w / 2, py + ph2 - 26, 20, '#5d4c40');
-          if (shin) { g.save(); g.translate(px + 56, py + 70); g.rotate(-0.2); g.fillStyle = IRO.shu; kaku(g, -44, -16, 88, 32, 8); g.fill(); ji(g, 'はじめて!', 0, 1, 17, '#fff8ea'); g.restore(); }
-        }
-        g.restore();
-        if (dan === 'kaesu') {
-          kaeriT += dt; var kk = kaeriT / 1.0, kx = lerp(w / 2, w * 0.6, kk), ky = lerp(py + ph2 * 0.46, hz + 80, kk) - Math.sin(kk * Math.PI) * 140;
-          sakana(g, fish['形'], fish['名'], kx, ky, 120 * (1 - kk * 0.4), fish['色'][0], fish['色'][1], t, false);
-          if (kk >= 1) { ripple(kx, ky, 1); ripple(kx + 20, ky + 6, 0); setDan('owari'); }
-        }
+        ji(g, fish['はずれ'] ? 'あらら…' : 'つれた!', w / 2, py + 34, 30, IRO.shu, { f: KIT.MIN });
+        var fl2 = fish['形'] === 'ながぐつ' || fish['形'] === 'わかめ' ? 0.46 : 0.62, fy2 = py + ph2 * 0.46 + Math.sin(t * 2) * 5;
+        for (i = 0; i < 6; i++) { var an = t * 1.2 + i * 1.05; g.fillStyle = 'rgba(255,230,150,' + (0.4 + 0.3 * Math.sin(t * 3 + i)) + ')'; g.beginPath(); g.arc(w / 2 + Math.cos(an) * w * 0.34, fy2 + Math.sin(an) * 50, 3.2, 0, 6.2832); g.fill(); }
+        sakana(g, fish['形'], fish['名'], w / 2, fy2, w * 0.6 * kp * (fish['大物'] ? 1.15 : 1) * (fl2 / 0.62 > 0.8 ? 1 : 0.8), fish['色'][0], fish['色'][1], t, false);
+        ji(g, fish['名'], w / 2, py + ph2 - 62, 34, IRO.sumi, { f: KIT.MIN });
+        ji(g, cm ? cm + ' センチ' : '', w / 2, py + ph2 - 26, 20, '#5d4c40');
+        if (shin) { g.save(); g.translate(px + 56, py + 70); g.rotate(-0.2); g.fillStyle = IRO.shu; kaku(g, -44, -16, 88, 32, 8); g.fill(); ji(g, 'はじめて!', 0, 1, 17, '#fff8ea'); g.restore(); }
       }
       fb.kaku(g, dt);
-      for (i = pops.length - 1; i >= 0; i--) { var p = pops[i]; p.t += dt; if (p.t > 0.8) { pops.splice(i, 1); continue; } g.save(); g.globalAlpha = 1 - ease((p.t - 0.4) / 0.4); ji(g, p.s, p.x, p.y - p.t * 24, 34, p.col, { fuchi: 'rgba(40,40,50,.85)', fw: 6 }); g.restore(); }
       if (dan === 'hikari') { var k2 = Math.min(1, st / 0.1); ji(g, '!', cx, cy - 58 - Math.sin(st * 20) * 2, 38 * k2, '#ffe34d', { fuchi: '#b0301f', fw: 6 }); }
     });
-    S.on('down', function (p) { if (naka) return; if (dan === 'matsu' || dan === 'hikari') ton(); else if (dan === 'maki') maku(); });
+    S.on('down', function (p) { if (dan === 'matsu' || dan === 'hikari') ton(); });
+    S.on('key', function (e) { if (e.key === ' ' || e.key === 'Enter') { if (dan === 'matsu' || dan === 'hikari') ton(); } });
     S.test = {
       dan: function () { return dan; }, sakana: function () { return fish ? fish['名'] : null; },
-      nageru: nageru, ton: ton, maku: maku, kaesu: kaesu, mae: mae,
-      uo: function (n) { okuri = n; },
-      machi: function (s) { wait = s; },
+      nageru: nageru, ton: ton, uo: function (n) { okuri = n; }, machi: function (s) { wait = s; },
       zenbu: function () {
-        if (dan === 'mae') nageru();
+        if (dan === 'mae' || dan === 'nigeta' || dan === 'tsureta') nageru();
         if (dan === 'nage') { st = 0.79; }
         if (dan === 'matsu') { wait = 0; }
         if (dan === 'hikari') ton();
-        if (dan === 'maki') { var j; for (j = 0; j < 4; j++) { if (dan !== 'maki') break; zone = 0.5; zw = 1; maku(); } }
       }
     };
-    S.sute(function () { naka = null; ripples = []; pops = []; });
-    botan(); S.iu('つりざおを もって なげよう');
+    S.sute(function () { ripples = []; });
+    botan(); S.iu(D['案内'] || '「なげる」を トン');
   };
 })();

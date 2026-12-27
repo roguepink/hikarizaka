@@ -8,7 +8,7 @@
     function haba() { return Math.max(0.05, 0.085 - n * 0.006); }
     function hayasa() { return 0.95 + n * 0.16; }
     function sute() { if (k && k.parentNode) k.parentNode.removeChild(k); k = null; }
-    function kamae() { dan = 'kamae'; ball = null; u = Math.random() * 0.3; ud = 1; S.iu((n + 1) + '本目。目もりが みどりの所で トン'); S.botan([{ t: '🏀 なげる', f: function () { nageru(); }, omo: true, id: 'shNageru' }]); }
+    function kamae() { dan = 'kamae'; ball = null; u = Math.random() * 0.3; ud = 1; S.iu(Q['せつめい'] || 'みどりの所で トン'); S.botan([{ t: '🏀 なげる', f: function () { nageru(); }, omo: true, id: 'shNageru' }]); }
     function hajime() { sute(); n = 0; atari = 0; kekka = []; kamae(); }
     function nageru(v) {
       if (dan !== 'kamae') return; if (v != null) u = v; var d = u - MID, a = Math.abs(d), h = haba(), kind = a <= h ? 'swish' : a <= h * 2 ? 'rimin' : a <= h * 3.4 ? 'rimout' : d < 0 ? 'mijikai' : 'nagai';
@@ -21,9 +21,8 @@
     function owari() {
       dan = 'owari'; ball = null; S.iu(''); if (atari > saikou) { saikou = atari; C.oboe('shuuto', saikou); }
       var R = Q['けっか'] || {}, t = atari >= N ? R['全部'] : atari >= Math.ceil(N * 0.6) ? R['多い'] : atari >= 1 ? R['少し'] : R['なし'];
-      k = S.naka(); k.id = 'shKami'; k.style.cssText = 'top:' + Math.round(S.h * 0.3) + 'px;bottom:96px;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;display:flex;flex-direction:column;gap:10px;font-size:17px;line-height:1.75;font-weight:600;text-align:center;word-break:keep-all;overflow-wrap:anywhere';
-      el('div', k, N + '本中', 'font-size:15px;color:#5d4c40'); el('div', k, atari + '本', 'font-size:44px;line-height:1.2;color:#c23a2a;font-weight:800');
-      el('div', k, kekka.map(function (o) { return o ? '○' : '×'; }).join(' '), 'font-size:22px;letter-spacing:.2em;color:#22335c'); el('div', k, t || ''); el('div', k, 'これまでの 一番: ' + saikou + '本', 'font-size:14px;color:#5d4c40');
+      k = S.naka(); k.id = 'shKami'; k.style.cssText = 'top:' + Math.round(S.h * 0.34) + 'px;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;display:flex;flex-direction:column;gap:10px;font-size:17px;line-height:1.75;font-weight:600;text-align:center;word-break:keep-all;overflow-wrap:anywhere';
+      el('div', k, kekka.map(function (o) { return o ? '○' : '・'; }).join(' '), 'font-size:40px;letter-spacing:.2em;color:#c23a2a'); el('div', k, t || '');
       if (atari >= N) fb.dasu(S.w / 2, S.h * 0.25, 60); C.sumi();
       S.botan([{ t: 'もう一度', f: hajime, id: 'shMou' }, { t: 'とじる', f: function () { S.tojiru(); }, omo: true, id: 'shToji' }]);
     }

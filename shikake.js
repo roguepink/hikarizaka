@@ -1,6 +1,11 @@
 (function () {
   'use strict';
   var HZ = window.HZ; if (!HZ || !window.THREE) return;
+  var KORON_E = "url(\"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><defs><radialGradient id='g' cx='.38' cy='.32' r='.8'><stop offset='0' stop-color='%23e9f9ff'/><stop offset='.6' stop-color='%23a9def6'/><stop offset='1' stop-color='%2374c4ea'/></radialGradient></defs><circle cx='23' cy='30' r='17' fill='%23bfeaff' opacity='.55'/><path d='M27 16.5Q28.5 10 32.5 8.5' fill='none' stroke='%235aa9d4' stroke-width='1.3' stroke-linecap='round'/><path d='M35.3 2.0L36.0 5.0L39.1 5.9L36.4 7.5L36.5 10.6L34.1 8.6L31.2 9.7L32.4 6.8L30.4 4.3L33.6 4.6z' fill='%23ffd75a' stroke='%23e3ac2c' stroke-width='.7' stroke-linejoin='round'/><circle cx='23' cy='30' r='14' fill='url(%23g)' stroke='%235aa9d4' stroke-width='1'/><ellipse cx='17' cy='21.5' rx='4.4' ry='2.3' transform='rotate(-28 17 21.5)' fill='%23fff' opacity='.85'/><circle cx='23.6' cy='18.6' r='1' fill='%23fff' opacity='.85'/><ellipse cx='17.6' cy='31' rx='3' ry='3.9' fill='%231f2f6b'/><ellipse cx='28.4' cy='31' rx='3' ry='3.9' fill='%231f2f6b'/><circle cx='16.7' cy='29.3' r='1.15' fill='%23fff'/><circle cx='27.5' cy='29.3' r='1.15' fill='%23fff'/><circle cx='18.6' cy='32.9' r='.55' fill='%239fd0ff'/><circle cx='29.4' cy='32.9' r='.55' fill='%239fd0ff'/><ellipse cx='12.8' cy='36' rx='2.5' ry='1.4' fill='%23ffa9b4' opacity='.8'/><ellipse cx='33.2' cy='36' rx='2.5' ry='1.4' fill='%23ffa9b4' opacity='.8'/><path d='M20.9 35.2q1.05 1.7 2.1 0q1.05 1.7 2.1 0' fill='none' stroke='%231f2f6b' stroke-width='.9' stroke-linecap='round' stroke-linejoin='round'/></svg>\")";
+  var KORON_CSS = 'body #hzAsobi.skK .kotoba span{position:relative;text-align:left;padding:8px 14px 8px 54px;min-height:46px;border-radius:16px}' +
+    'body #hzAsobi.skK .kotoba span:before{content:"";position:absolute;left:7px;top:50%;width:40px;height:40px;margin-top:-21px;background:' + KORON_E + ' center/contain no-repeat}' +
+    '#skToast.koron span{word-break:keep-all;overflow-wrap:anywhere}#skToast.koron i{border:0;border-radius:0;transform:none;background:' + KORON_E + ' center/contain no-repeat;color:transparent}';
+  var koronAtta = false;
   var T = THREE, B = null, D = null, BTN = null, CHIP = null, MBTN = null, HUD = null, near = null, nearOt = null, akeru = false, yonda = {}, PTS = null, tt = 0, acc = 0, L = [], BO = null;
   var SK = HZ.shikake = { ready: false };
   var FONT = '"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif', KEY = 'hz_machi_';
@@ -30,6 +35,7 @@
       '#skCho h2{margin:0 96px 2px 4px;font-size:21px;letter-spacing:.06em}',
       'body #hzAsobi .dai{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}', 'body #hzAsobi .tojiru{flex:none;white-space:nowrap}',
       'body #hzAsobi .kotoba span{word-break:keep-all;overflow-wrap:anywhere}', '#skCho h2{white-space:nowrap}',
+      KORON_CSS,
       '@media (max-width:359px){body #hzAsobi .dai{font-size:16px;letter-spacing:.02em;padding:7px 10px 8px}body #hzAsobi .kotoba span{font-size:15px;padding:7px 10px}#skCho h2{font-size:18px;letter-spacing:0}#skCho .masu button{font-size:11px;letter-spacing:-.03em;padding:8px 1px 6px}#skCho .masu{gap:6px}}',
       '#skCho .kazu{margin:0 4px 10px;font-size:15px;color:#5d4c40;font-weight:700}',
       '#skCho .kazu b{color:#c23a2a;font-size:20px}',
@@ -63,9 +69,9 @@
   function zenbu() { var n = 0; L.forEach(function (m) { if (m['スタンプ'] !== false && deru(m)) n++; }); return n; }
   function shogo() { var n = kazu(), t = D['称号'] || [], r = ''; t.forEach(function (q) { if (n >= q[0]) r = q[1]; }); if (n >= zenbu() && D['全部の称号']) r = D['全部の称号']; return r; }
   var toastT = 0;
-  function toast(mark, txt, ms) {
+  function toast(mark, txt, ms, cls) {
     var t = $('skToast'); if (!t) { t = el('div', '', document.body); t.id = 'skToast'; t.setAttribute('role', 'status'); el('i', '', t); el('span', '', t); }
-    t.firstChild.textContent = mark; t.lastChild.textContent = txt; t.hidden = false; t.style.opacity = 1;
+    t.className = cls || ''; t.firstChild.textContent = mark; t.lastChild.textContent = txt; t.hidden = false; t.style.opacity = 1;
     clearTimeout(toastT); toastT = setTimeout(function () { t.style.opacity = 0; toastT = setTimeout(function () { t.hidden = true; }, 450); }, ms || 3400);
   }
   SK.toast = toast;
@@ -129,6 +135,7 @@
       var f = HZ.asobiMono && HZ.asobiMono[m['中身'] || m.id]; if (!f) throw new Error('しかけが読めない: ' + id);
       B.tomeru(true);
       f({ m: m, D: D, host: SK, oboe: oboe, sumi: function () { return SK.oshita(m.id); }, tojita: function () { akeru = false; B.tomeru(false); near = null; hud(); } });
+      var as = $('hzAsobi'), KO = D['コロン']; if (as && KO && KO['出す']) as.classList.add('skK');
       return true;
     }).catch(function (e) { console.error(e); akeru = false; B.tomeru(false); B.hint('読みこめませんでした。もう一度どうぞ'); return false; });
   };
@@ -173,6 +180,7 @@
   }
   function tick(dt, view) {
     tt += dt; var p = HZ.aruku.pos(), walk = view === 'walk', redraw = false;
+    if (walk && !koronAtta && tt > 1.5) { koronAtta = true; var KO = D['コロン']; if (KO && KO['出す'] && KO['はじめ'] && !oboe('koron')) { oboe('koron', 1); toast('', KO['はじめ'], 7000, 'koron'); } }
     if (BO) { if (Math.hypot(p.x - BO.x, p.z - BO.z) > 1.2 || !walk) BO.yame(); return false; }
     var asobiNear = HZ.asobi && HZ.asobi.info && (HZ.asobi.info().near || HZ.asobi.akeru());
     var best = null, bd = 1e9, o = ot(), bo = null;
