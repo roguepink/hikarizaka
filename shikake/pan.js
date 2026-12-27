@@ -12,7 +12,7 @@
     var c = [0, 1, 2].map(function (j) { return Math.max(0, Math.min(255, Math.round((a[1][j] + (b[1][j] - a[1][j]) * u) * k))); }); return 'rgb(' + c.join(',') + ')';
   }
   function ji(g, s, x, y, px, col, o) { KIT.ji(g, s, x, y, px, col, o); }
-  function maki(g, s, x, y, n, px, col, lh) { var L = [], i = 0, W = String(s).split(' '), ima = ''; for (i = 0; i < W.length; i++) { if (ima && (ima + ' ' + W[i]).length > n) { L.push(ima); ima = W[i]; } else ima = ima ? ima + ' ' + W[i] : W[i]; } if (ima) L.push(ima);
+  function maki(g, s, x, y, n, px, col, lh) { var L = [], i = 0, W = String(s).split(' '), ima = ''; for (i = 0; i < W.length; i++) { if (ima && (ima + ' ' + W[i]).length > n) { L.push(ima); ima = W[i]; } else ima = ima ? ima + ' ' + W[i] : W[i]; } if (ima) L.push(ima); for (i = 0; i < L.length; i++) ji(g, L[i], x, y + i * (lh || px * 1.3), px, col); return L.length; }
   function pan(g, e, x, y, s, p) {
     g.save(); g.translate(x, y); g.scale(s, s);
     g.fillStyle = 'rgba(40,20,5,.25)'; g.beginPath(); g.ellipse(0, 26, 54, 8, 0, 0, 6.3); g.fill();
