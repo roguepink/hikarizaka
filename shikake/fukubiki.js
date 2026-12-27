@@ -3,7 +3,7 @@
   var HZ = window.HZ, KIT = HZ.asobiKit; HZ.asobiMono = HZ.asobiMono || {};
   var IRO = KIT.IRO, ji = KIT.ji, maru = KIT.maru, kaku = KIT.kaku, ease = KIT.ease, cl = KIT.cl, rnd = KIT.rnd;
   function lerp(a, b, t) { return a + (b - a) * t; }
-  var TAMA = { '白': ['#fbfbf6', '#c9c9bf'], '赤': ['#ee5a48', '#a31f14'], '青': ['#5b9be8', '#1f4f9c'], '緑': ['#5fc77d', '#1f7a3b'], '金': ['#ffe27a', '#c78f12'] };
+  var TAMA = { '白': ['#fbfbf6', '#c9c9bf'], '赤': ['#ee5a48', '#a31f14'], '青': ['#5b9be8', '#1f4f9c'], '緑': ['#5fc77d', '#1f7a3b'], '金': ['#ffe27a', '#c78f12'], '茶': ['#c08a56', '#6e4220'], 'だいだい': ['#ffb45a', '#d8661c'] };
   function tama(g, x, y, r, iro, sh) {
     var c = TAMA[iro] || TAMA['白']; maru(g, x + r * 0.12, y + r * 0.9, r * 0.8, 'rgba(60,30,10,.22)', r * 0.22);
     var gr = g.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r); gr.addColorStop(0, c[0]); gr.addColorStop(1, c[1]); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill();
@@ -26,6 +26,17 @@
       g.beginPath(); g.ellipse(0, -4, 36, 17, 0, 0, 6.2832); g.fillStyle = '#fffefa'; g.fill(); g.stroke();
       maru(g, 0, -26, 13, '#f08a1c'); maru(g, -4, -29, 4, 'rgba(255,255,255,.5)'); g.fillStyle = '#4f9a3c'; g.beginPath(); g.ellipse(7, -39, 9, 4, -0.4, 0, 6.2832); g.fill();
       maru(g, -22, 10, 8, 'rgba(255,255,255,.7)', 4, -0.5);
+    } else if (k === 'tawashi') {
+      g.lineCap = 'round'; for (i = 0; i < 60; i++) { var ta = i / 60 * 6.2832, tr = 1 + 0.12 * Math.sin(i * 7); g.strokeStyle = i % 2 ? '#8a5a30' : '#a8703c'; g.lineWidth = 3; g.beginPath(); g.moveTo(Math.cos(ta) * 40, Math.sin(ta) * 22); g.lineTo(Math.cos(ta) * 58 * tr, Math.sin(ta) * 35 * tr); g.stroke(); }
+      maru(g, 0, 0, 48, '#9a6636', 28); g.strokeStyle = 'rgba(70,40,15,.45)'; g.lineWidth = 2; for (i = 0; i < 40; i++) { var tx = Math.cos(i * 2.4) * 42 * Math.sqrt(i / 40), ty = Math.sin(i * 2.4) * 23 * Math.sqrt(i / 40); g.beginPath(); g.moveTo(tx, ty); g.lineTo(tx + 5, ty - 4); g.stroke(); }
+      maru(g, -14, -4, 4.5, '#2b1a10', 5.4); maru(g, 14, -4, 4.5, '#2b1a10', 5.4); maru(g, -12.6, -6, 1.6, '#fff'); maru(g, 15.4, -6, 1.6, '#fff'); maru(g, -25, 5, 6, 'rgba(240,140,110,.6)', 4); maru(g, 25, 5, 6, 'rgba(240,140,110,.6)', 4); g.strokeStyle = '#2b1a10'; g.lineWidth = 2.6; g.beginPath(); g.arc(0, 3, 6, 0.3, 2.84); g.stroke();
+      g.strokeStyle = '#d9d0bc'; g.lineWidth = 4; g.beginPath(); g.arc(60, 0, 9, 0, 6.2832); g.stroke();
+    } else if (k === 'daruma') {
+      g.rotate(Math.sin(t * 2.6) * 0.16); maru(g, 0, 4, 46, '#c8321f', 44); maru(g, -16, -20, 14, 'rgba(255,255,255,.18)', 8, -0.5); maru(g, 0, -6, 32, '#fbe6cb', 26);
+      var bk = (t % 2.4) < 0.5; g.strokeStyle = '#2b2320'; g.lineCap = 'round'; g.lineWidth = 6; g.beginPath(); g.moveTo(-24, -22); g.quadraticCurveTo(-14, -30, -4, -20); g.moveTo(24, -22); g.quadraticCurveTo(14, -30, 4, -20); g.stroke();
+      maru(g, -12, -8, 8, '#fff'); maru(g, 12, -8, 8, '#fff'); maru(g, bk ? -8 : -12, -8, 3.6, '#2b2320'); maru(g, bk ? 8 : 12, -8, 3.6, '#2b2320'); maru(g, 0, 2, 4, '#e0a070', 3);
+      if (bk) { maru(g, 0, 11, 6, '#8a2a1c', 6); maru(g, 0, 15, 4.4, '#f08a90', 5); } else { g.lineWidth = 3; g.beginPath(); g.moveTo(-9, 12); g.quadraticCurveTo(0, 6, 9, 12); g.stroke(); }
+      ji(g, '福', 0, 34, 19, '#f2d58a', { f: KIT.MIN });
     } else if (k === 'ken') {
       g.fillStyle = '#2f8a4c'; g.beginPath(); var px = -64, py = -38, pw = 128, ph = 76; g.moveTo(px, py); for (i = 0; i < 9; i++) g.arc(px + (i + 0.5) * pw / 9, py, pw / 18, Math.PI, 0, false); g.lineTo(px + pw, py + ph); for (i = 8; i >= 0; i--) g.arc(px + (i + 0.5) * pw / 9, py + ph, pw / 18, 0, Math.PI, false); g.closePath(); g.fill();
       var gk = g.createLinearGradient(0, py, 0, py + ph); gk.addColorStop(0, '#5fc77d'); gk.addColorStop(1, '#2f8a4c'); g.fillStyle = gk; kaku(g, px + 6, py + 6, pw - 12, ph - 12, 6); g.fill(); g.strokeStyle = '#fffbe8'; g.lineWidth = 2.5; g.stroke();

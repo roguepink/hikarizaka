@@ -8,7 +8,7 @@
   HZ.asobiMono.soda = function (C) {
     var K = (C.D || {})['商店街_ソーダ'] || {}, RS = K['結果'] || {};
     var S = KIT.hiraku({ dai: K['題'] || 'クリームソーダ', tojita: C.tojita }), fb = KIT.fubuki();
-    var dan = 'sosogu', L = 0, kt = 0, kind = '', bub = [], bt = 0, kan = 0, wa = KIT.washi('#f6ecd6'), pat = null, hold = 0;
+    var dan = 'sosogu', L = 0, kt = 0, kind = '', bub = [], bt = 0, kan = 0, wa = KIT.washi('#f6ecd6'), pat = null, hold = 0, AI = K['アイス'] || [{ e: 'kuma', 文: 'アイスが くまに なった!' }], ai = AI[0], mae = -1, okuri = -1, awaT = 0;
     function geo(w, h) { var gH = Math.min(230, h * 0.32), gs = gH / 220, gt = h * 0.37, gb = gt + gH; return { cx: w / 2, gt: gt, gb: gb, gH: gH, gs: gs, tw: 132 * gs, bw: 92 * gs, hin: gH - 16, w: w, h: h }; }
     function surf(G, l) { return G.gb - 14 - Math.min(1, l) * (G.hin - 4); }
     function hajime() {
@@ -16,11 +16,12 @@
       S.botan([{ t: K['ボタン'] || 'トンで とめる', f: ton, omo: true, id: 'sodaTon' }]);
     }
     function ton() {
-      if (dan !== 'sosogu' || L < 0.04) return; L = Math.max(0.1, L); dan = 'ice'; kt = 0; S.botan([]);
+      if (dan !== 'sosogu' || L < 0.04) return; L = Math.max(0.1, L); dan = 'ice'; kt = 0; S.botan([]); mae = Math.floor(Math.random() * AI.length) === mae ? (mae + 1) % AI.length : Math.floor(Math.random() * AI.length); if (okuri >= 0) mae = okuri; ai = AI[mae];
       kind = Math.abs(L - TARGET) <= 0.1 ? 'ちょうど' : (L < TARGET ? 'すくない' : 'おおい');
+      S.iu(KIT.erabu(RS[kind] || ['']));
     }
     function kansei() {
-      dan = 'kansei'; kan = 0; S.daiKaeru('できあがり!'); S.iu(KIT.erabu(RS[kind] || ['できあがり!'])); C.sumi(); if (kind === 'ちょうど') fb.dasu(S.w / 2, S.h * 0.4, 56);
+      dan = 'kansei'; kan = 0; S.daiKaeru('できあがり!'); S.iu(ai['文'] || 'できあがり!'); C.sumi(); fb.dasu(S.w / 2, S.h * 0.4, 56);
       S.botan([{ t: 'もう一度 つくる', f: hajime, omo: true, id: 'sodaMou' }, { t: 'とじる', f: function () { S.tojiru(); }, id: 'sodaToji' }]);
     }
     S.on('down', function () { ton(); });
@@ -35,9 +36,28 @@
       g.fillStyle = 'rgba(50,170,100,.92)'; KIT.kaku(g, -18 * s, -92 * s, 36 * s, 72 * s, 12 * s); g.fill(); KIT.kaku(g, -8 * s, -24 * s, 16 * s, 24 * s, 3 * s); g.fill(); rr(g, -10 * s, -2 * s, 20 * s, 6 * s, 2, '#d9d9d9');
       rr(g, -18 * s, -66 * s, 36 * s, 26 * s, 0, '#fff8ea'); KIT.ji(g, 'SODA', 0, -53 * s, 12 * s, '#2f8f5b', { w: '800', haba: 32 * s }); g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(-14 * s, -88 * s, 4 * s, 56 * s); g.restore();
     }
-    function iceDraw(g, G, x, y, r, ys) {
-      g.save(); g.translate(x, y); KIT.maru(g, 0, r * 0.4, r, 'rgba(0,0,0,.0)'); g.fillStyle = lg(g, 0, -r, 0, r, [0, '#fffaf0', 1, '#f1dfba']); g.beginPath(); g.arc(0, 0, r, 0, 6.3); g.fill();
-      for (var i = 0; i < 7; i++) { var a = i / 7 * 6.3 + 0.3; KIT.maru(g, Math.cos(a) * r * 0.82, Math.sin(a) * r * 0.5 + r * 0.5, r * 0.2, '#fff4de'); } g.fillStyle = 'rgba(255,255,255,.8)'; g.beginPath(); g.ellipse(-r * 0.35, -r * 0.4, r * 0.22, r * 0.14, -0.6, 0, 6.3); g.fill();
+    function iceMae(g, r, t) {
+      var e = ai.e, d, i;
+      if (e === 'dan') { [[0, -r * 1.12, 0.74], [0, -r * 1.94, 0.52]].forEach(function (q, j) { var x = Math.sin(t * 2.4 + j) * r * 0.1 * (j + 1), R = r * q[2]; KIT.maru(g, x, q[1], R, lg(g, 0, q[1] - R, 0, q[1] + R, j ? [0, '#ffe3ea', 1, '#f3a9bb'] : [0, '#e8f7d6', 1, '#b5d98a'])); for (i = 0; i < 6; i++) KIT.maru(g, x + (i - 2.5) * R * 0.36, q[1] + R * 0.72, R * 0.22, j ? '#f9c3d0' : '#cfe9ac'); KIT.maru(g, x - R * 0.35, q[1] - R * 0.4, R * 0.2, 'rgba(255,255,255,.8)', R * 0.12, -0.6); }); return; }
+      for (d = -1; d <= 1; d += 2) {
+        if (e === 'kuma') { KIT.maru(g, d * r * 0.72, -r * 0.74, r * 0.36, '#6e4226'); KIT.maru(g, d * r * 0.72, -r * 0.74, r * 0.24, '#8a5834'); }
+        else if (e === 'usagi') { g.save(); g.translate(d * r * 0.42, -r * 1.3); g.rotate(d * 0.16 + Math.sin(t * 3) * 0.04); rr(g, -r * 0.18, -r * 0.62, r * 0.36, r * 1.2, r * 0.14, '#e8b468'); g.strokeStyle = 'rgba(150,90,30,.5)'; g.lineWidth = 1.6; for (i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(-r * 0.18, i * r * 0.22 + r * 0.1); g.lineTo(r * 0.18, i * r * 0.22 - r * 0.1); g.stroke(); } g.restore(); }
+        else if (e === 'neko') { g.fillStyle = '#6e4226'; g.beginPath(); g.moveTo(d * r * 0.98, -r * 0.3); g.lineTo(d * r * 0.92, -r * 1.24); g.lineTo(d * r * 0.24, -r * 0.92); g.closePath(); g.fill(); }
+      }
+    }
+    function iceKao(g, r, t) {
+      var e = ai.e, d, k = '#4a2a18', mb = (t % 3) < 0.13 ? 0.15 : 1; if (e === 'dan') return; g.lineCap = 'round';
+      if (e === 'pen') { g.fillStyle = '#4a2a18'; g.beginPath(); g.arc(0, 0, r, Math.PI * 1.0, Math.PI * 2); g.quadraticCurveTo(r * 0.6, -r * 0.55, 0, -r * 0.12); g.quadraticCurveTo(-r * 0.6, -r * 0.55, -r, 0); g.fill(); g.fillStyle = '#f0a02c'; g.beginPath(); g.moveTo(-r * 0.2, r * 0.02); g.lineTo(r * 0.2, r * 0.02); g.lineTo(0, r * 0.28); g.closePath(); g.fill(); for (d = -1; d <= 1; d += 2) { KIT.maru(g, d * r * 0.36, -r * 0.2, r * 0.17, '#fff'); } }
+      else { KIT.maru(g, 0, r * 0.08, r * 0.1, k, r * 0.07); g.strokeStyle = k; g.lineWidth = 2; for (d = -1; d <= 1; d += 2) { g.beginPath(); g.arc(d * r * 0.1, r * 0.2, r * 0.1, 0.2, 2.9); g.stroke(); } }
+      for (d = -1; d <= 1; d += 2) { KIT.maru(g, d * r * 0.36, -r * 0.18, r * 0.09, k, r * 0.11 * mb); KIT.maru(g, d * r * 0.6, r * 0.14, r * 0.14, 'rgba(240,120,120,.45)', r * 0.1); }
+    }
+    function awa(g, G, t, u) {
+      var i, x, y; for (i = 0; i < 13; i++) { x = G.cx + (i - 6) * G.tw * 0.092; y = G.gt + 2 - Math.abs(Math.cos(i * 1.7)) * 9 * G.gs; KIT.maru(g, x, y + Math.sin(t * 2 + i) * 1.5, (8 + (i * 5) % 7) * G.gs * u, 'rgba(240,255,246,.95)'); }
+      [[-0.53, 0.42], [0.5, 0.62], [0.36, 0.26]].forEach(function (q) { rr(g, G.cx + G.tw * q[0] - 7 * G.gs, G.gt, 14 * G.gs, (G.gH * q[1]) * u, 7 * G.gs, 'rgba(226,252,236,.93)'); KIT.maru(g, G.cx + G.tw * q[0], G.gt + G.gH * q[1] * u, 9 * G.gs * u, 'rgba(240,255,246,.95)'); });
+    }
+    function iceDraw(g, G, x, y, r, ys, t) {
+      g.save(); g.translate(x, y); iceMae(g, r, t); g.fillStyle = lg(g, 0, -r, 0, r, [0, '#fffaf0', 1, '#f1dfba']); g.beginPath(); g.arc(0, 0, r, 0, 6.3); g.fill();
+      for (var i = 0; i < 7; i++) { var a = i / 7 * 6.3 + 0.3; KIT.maru(g, Math.cos(a) * r * 0.82, Math.sin(a) * r * 0.5 + r * 0.5, r * 0.2, '#fff4de'); } g.fillStyle = 'rgba(255,255,255,.8)'; g.beginPath(); g.ellipse(-r * 0.35, -r * 0.4, r * 0.22, r * 0.14, -0.6, 0, 6.3); g.fill(); iceKao(g, r, t);
       g.restore();
       g.save(); pathGlass(g, G, 5); g.clip(); g.fillStyle = 'rgba(60,200,120,.16)'; g.fillRect(G.cx - G.tw, ys, G.tw * 2, 60); g.restore();
     }
@@ -70,7 +90,7 @@
       rr(g, G.cx - G.bw / 2 + 2, G.gb - 14, G.bw - 4, 14, 6, 'rgba(210,235,245,.75)'); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(G.cx - G.bw / 2 + 8, G.gb - 12, G.bw * 0.3, 3);
     }
     function frame(g, w, h, dt, t) {
-      var G = geo(w, h), i, r = 38 * G.gs, cr = 11 * G.gs, ys = surf(G, L), iceY = ys - r * 0.55, cheY = iceY - r * 0.78 - cr * 0.6, y0 = G.gt - 130 * G.gs;
+      var G = geo(w, h), i, r = 38 * G.gs, cr = 11 * G.gs, ys = surf(G, L), iceY = ys - r * (0.55 + 0.75 * KIT.ease(awaT)), cheY = iceY - r * (ai.e === 'dan' ? 2.3 : 0.86) - cr * 0.6, y0 = G.gt - 130 * G.gs;
       if (dan === 'sosogu') { hold += dt; if (hold > 0.5) { L = Math.min(1, L + dt * 0.25); if (L >= 1) { kt += dt; if (kt > 0.6) ton(); } } }
       else if (dan === 'ice' || dan === 'cherry') { kt += dt; if (dan === 'ice' && kt > 0.85) { dan = 'cherry'; kt = 0; } else if (dan === 'cherry' && kt > 0.8) { dan = 'tame'; kt = 0; } }
       else if (dan === 'tame') { kt += dt; if (kt > 0.35) kansei(); }
@@ -82,10 +102,11 @@
       glassDraw(g, G, t, dt);
       if (dan === 'ice' || dan === 'cherry' || dan === 'tame' || dan === 'kansei') {
         var u = dan === 'ice' ? Math.min(1, kt / 0.6) : 1, sq = dan === 'ice' && kt > 0.6 ? Math.sin((kt - 0.6) * 22) * 0.06 * Math.max(0, 1 - (kt - 0.6) / 0.25) : 0;
-        var iy = y0 + (iceY - y0) * u * u; iceDraw(g, G, G.cx, iy, r * (1 + sq), ys);
+        var iy = y0 + (iceY - y0) * u * u; iceDraw(g, G, G.cx, iy, r * (1 + sq), ys, t);
         if (dan !== 'ice') { var c = dan === 'cherry' ? Math.min(1, kt / 0.5) : 1, cy2 = y0 + (cheY - y0) * c * c; cherryDraw(g, G.cx, cy2, cr); }
       }
       glassFront(g, G);
+      if (kind === 'おおい' && dan !== 'sosogu') { awaT = Math.min(1, awaT + dt * 1.6); awa(g, G, t, KIT.ease(awaT)); } else awaT = 0;
       if (dan === 'kansei') { g.save(); g.translate(G.cx + G.tw * 0.36, G.gt - 22 * G.gs); g.rotate(0.12); for (i = 0; i < 9; i++) rr(g, -4, i * 13 * G.gs, 8, 13 * G.gs + 1, 0, i % 2 ? '#fff8ea' : '#c23a2a'); g.restore(); if (L > 0.9) { g.fillStyle = 'rgba(70,205,125,.85)'; KIT.kaku(g, G.cx + G.tw / 2 - 6, G.gt + 2, 6, (G.gb - G.gt) * Math.min(0.5, kan * 0.6), 3); g.fill(); } }
       if (dan === 'sosogu') {
         var th = hold > 0.5 ? 1.15 : 0.5; bt += (th - bt) * Math.min(1, dt * 7); bin(g, G, bt);
@@ -99,7 +120,7 @@
     S.test = {
       dan: function () { return dan; }, level: function () { return L; }, kind: function () { return kind; },
       step: function (sec) { var n = Math.round(sec * 60), i; for (i = 0; i < n; i++) S._loop1(1 / 60); },
-      ton: function () { ton(); },
+      ton: function () { ton(); }, ice: function (i) { okuri = i; }, setL: function (v) { L = v; },
       seikou: function () { hajime(); S.test.step(0.5 + TARGET / 0.25); ton(); S.test.step(3); return dan + ':' + kind; },
       zenbu: function () { return S.test.seikou(); }
     };

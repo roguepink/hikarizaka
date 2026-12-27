@@ -15,14 +15,23 @@
     var gr = g.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,.55)'); gr.addColorStop(0.55, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(60,60,80,.38)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); g.restore();
     g.strokeStyle = 'rgba(40,40,50,.5)'; g.lineWidth = 1; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.stroke();
   }
+  function omakeTama(g, k, x, y, r, rot) {
+    var i; g.save(); g.translate(x, y); g.rotate(rot); g.beginPath(); g.arc(0, 0, r, 0, 6.2832); g.clip();
+    if (k === 'temari') { g.fillStyle = '#c8321f'; g.fillRect(-r, -r, r * 2, r * 2); ['#f4c84a', '#fdf6e4', '#3f7fb8'].forEach(function (c, j) { g.strokeStyle = c; g.lineWidth = r * 0.09; for (i = 0; i < 4; i++) { g.save(); g.rotate(i * 0.7854 + j * 0.2618); g.beginPath(); g.ellipse(0, 0, r * 1.02, r * (0.34 + j * 0.1), 0, 0, 6.2832); g.stroke(); g.restore(); } }); KIT.maru(g, 0, 0, r * 0.2, '#f4c84a'); }
+    else if (k === 'kin') { g.fillStyle = '#e9b52c'; g.fillRect(-r, -r, r * 2, r * 2); g.fillStyle = '#fff3b8'; g.beginPath(); for (i = 0; i < 10; i++) { var q = i % 2 ? r * 0.28 : r * 0.64, a = i * 0.62832 - 1.5708; if (i) g.lineTo(Math.cos(a) * q, Math.sin(a) * q); else g.moveTo(0, -q); } g.closePath(); g.fill(); }
+    else if (k === 'chikyuu') { g.fillStyle = '#3d8fd0'; g.fillRect(-r, -r, r * 2, r * 2); g.fillStyle = '#5fb35a'; [[-0.4, -0.3, 0.42, 0.3], [-0.2, 0.42, 0.24, 0.36], [0.5, 0.0, 0.34, 0.46], [0.3, -0.66, 0.4, 0.16]].forEach(function (q) { g.beginPath(); g.ellipse(q[0] * r, q[1] * r, q[2] * r, q[3] * r, 0.4, 0, 6.2832); g.fill(); }); g.fillStyle = 'rgba(255,255,255,.85)'; KIT.kaku(g, -r * 0.7, -r * 0.1, r * 0.8, r * 0.13, r * 0.06); g.fill(); KIT.kaku(g, -r * 0.1, r * 0.3, r * 0.8, r * 0.13, r * 0.06); g.fill(); }
+    else if (k === 'niko') { g.fillStyle = '#ffd23e'; g.fillRect(-r, -r, r * 2, r * 2); for (i = -1; i <= 1; i += 2) { KIT.maru(g, i * r * 0.33, -r * 0.2, r * 0.1, '#4a2f10', r * 0.17); KIT.maru(g, i * r * 0.58, r * 0.14, r * 0.15, 'rgba(240,120,80,.5)', r * 0.1); } g.fillStyle = '#a23a22'; g.beginPath(); g.arc(0, r * 0.14, r * 0.42, 0, Math.PI); g.closePath(); g.fill(); }
+    else { ['#e2453a', '#fdfbf2', '#f4b72e', '#fdfbf2', '#3f8fd4', '#fdfbf2'].forEach(function (c, j) { g.fillStyle = c; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, r, j * 1.0472, (j + 1) * 1.0472); g.closePath(); g.fill(); }); KIT.maru(g, 0, 0, r * 0.2, '#fdfbf2'); }
+    g.restore(); var gr = g.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,.5)'); gr.addColorStop(0.5, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(50,30,30,.32)'); KIT.maru(g, x, y, r, gr);
+  }
   HZ.asobiMono.pk = function (C) {
     var Q = C.D['外_PK'] || {}, N = Q['本数'] || 5, K = Q['ことば'] || {}, BQ = Q['板'] || {}, S = KIT.hiraku({ dai: Q['題'] || 'PK', tojita: C.tojita });
-    var dan = '', n = 0, atari = 0, sumiN = 0, kekka = [], ph = 0, frozen = false, ball = null, net = 0, nx = 0, ny = 0, flash = 0, fb = KIT.fubuki(), k = null, moji = '', mt = 0, saikou = C.oboe('pk') || 0, gw0 = 0, i;
+    var dan = '', n = 0, atari = 0, sumiN = 0, kekka = [], ph = 0, frozen = false, ball = null, net = 0, nx = 0, ny = 0, flash = 0, fb = KIT.fubuki(), k = null, moji = '', mt = 0, saikou = C.oboe('pk') || 0, gw0 = 0, i, OB = Q['おたのしみ'] || [], ob = null, okuri = -1, kaoK = '';
     function geo(w, h) { return { x0: w * 0.12, x1: w * 0.88, t: h * 0.34, b: h * 0.58 }; }
     function bw(w) { return w * ((BQ['はば'] || 0.2) - n * (BQ['せまく'] || 0.012)); }
     function bpos(w, h) { var G = geo(w, h), amp = (G.x1 - G.x0) / 2 - bw(w) / 2 - 6; return w / 2 + amp * (0.82 * Math.sin(ph) + 0.18 * Math.sin(ph * 1.7 + 1)); }
     function sute() { if (k && k.parentNode) k.parentNode.removeChild(k); k = null; }
-    function kamae() { dan = 'kamae'; ball = null; frozen = false; ph = Math.random() * 6; S.iu(Q['せつめい'] || 'ゴールの中を トン'); S.botan([]); }
+    function kamae() { dan = 'kamae'; ball = null; frozen = false; ph = Math.random() * 6; kaoK = ''; ob = n === N - 1 && OB.length ? OB[okuri >= 0 ? okuri : Math.floor(Math.random() * OB.length)] : null; S.iu(ob ? ob['文'] : Q['せつめい'] || 'ゴールの中を トン'); S.botan([]); }
     function hajime() { sute(); n = 0; atari = 0; sumiN = 0; kekka = []; kamae(); }
     function nageru(tx, ty) {
       if (dan !== 'kamae') return; var w = S.w, h = S.h, G = geo(w, h), gh = G.b - G.t, gw = G.x1 - G.x0, bxn = bpos(w, h), J = BQ['ブレ'] || 9, bh = gh * 0.55, bww = bw(w), kind;
@@ -64,7 +73,17 @@
       g.fillStyle = 'rgba(0,0,0,.18)'; KIT.kaku(g, x - bww / 2 + 4, y0 + 5, bww, bh, 9); g.fill();
       g.fillStyle = '#f7efdd'; KIT.kaku(g, x - bww / 2, y0, bww, bh, 9); g.fill(); g.strokeStyle = '#c23a2a'; g.lineWidth = 4; g.stroke();
       g.fillStyle = '#c23a2a'; g.save(); KIT.kaku(g, x - bww / 2, y0, bww, bh, 9); g.clip(); g.fillRect(x - bww / 2, y0, bww, bh * 0.14); g.restore();
-      for (kk = 4; kk >= 1; kk--) { r = Math.min(bww, bh) * 0.1 * kk; KIT.maru(g, cx, cy, r, kk % 2 ? '#c23a2a' : '#fbf6ea'); }
+      r = Math.min(bww * 0.44, bh * 0.36); var ku = '#2b2320', mx = ball ? KIT.cl((ball.ex - x) / 90, -1, 1) : Math.sin(S.t * 2) * 0.6, dd, my2 = ball ? -0.5 : 0.5; g.lineCap = 'round';
+      if (kaoK === 'naki') cy += Math.sin(S.t * 20) * 1.5;
+      for (dd = -1; dd <= 1; dd += 2) {
+        var ex2 = cx + dd * r * 0.5, ey2 = cy - r * 0.16; g.strokeStyle = ku; g.lineWidth = Math.max(3, r * 0.1);
+        if (kaoK === 'doya') { g.beginPath(); g.arc(ex2, ey2 + r * 0.1, r * 0.24, 3.5, 5.93); g.stroke(); }
+        else { KIT.maru(g, ex2, ey2, r * 0.27, '#fff'); g.lineWidth = 2; g.beginPath(); g.arc(ex2, ey2, r * 0.27, 0, 6.2832); g.stroke(); KIT.maru(g, ex2 + mx * r * 0.12, ey2 + my2 * r * 0.1, r * 0.13, ku); }
+        g.lineWidth = Math.max(3, r * 0.1); g.beginPath(); if (kaoK === 'naki') { g.moveTo(ex2 - dd * r * 0.22, ey2 - r * 0.5); g.lineTo(ex2 + dd * r * 0.22, ey2 - r * 0.36); } else { g.moveTo(ex2 - dd * r * 0.22, ey2 - r * 0.36); g.lineTo(ex2 + dd * r * 0.24, ey2 - r * 0.48); } g.stroke();
+        if (kaoK === 'naki') { var nt = (S.t * 1.4 + (dd > 0 ? 0.5 : 0)) % 1; KIT.maru(g, ex2 + dd * r * 0.1, ey2 + r * (0.3 + nt * 0.8), r * 0.09, 'rgba(90,170,230,' + (1 - nt * 0.7) + ')', r * 0.13); }
+        KIT.maru(g, cx + dd * r * 0.8, cy + r * 0.3, r * 0.15, 'rgba(226,90,70,.45)', r * 0.1);
+      }
+      g.strokeStyle = ku; g.lineWidth = Math.max(3, r * 0.1); g.fillStyle = '#a23a22'; g.beginPath(); if (kaoK === 'doya') { g.arc(cx, cy + r * 0.32, r * 0.34, 0, Math.PI); g.closePath(); g.fill(); } else if (kaoK === 'naki') { g.arc(cx, cy + r * 0.72, r * 0.26, 3.5, 5.93); g.stroke(); } else { g.moveTo(cx - r * 0.2, cy + r * 0.46); g.lineTo(cx + r * 0.2, cy + r * 0.46); g.stroke(); }
       if (flash > 0) { g.globalAlpha = Math.min(1, flash); g.fillStyle = '#fff'; KIT.kaku(g, x - bww / 2, y0, bww, bh, 9); g.fill(); g.globalAlpha = 1; }
     }
     S.mawasu(function (g, w, h, dt, t) {
@@ -95,7 +114,7 @@
         if (p < 1) { bx = w / 2 + (ball.ex - w / 2) * p; by = h * 0.86 + (ball.ey - h * 0.86) * p - Math.sin(p * Math.PI) * h * 0.1; bs = 1 - 0.55 * p; rot = p * 14; }
         else {
           q = Math.min(1, (ball.t - ball.T) / ball.T2); rot = 14 + q * 3; var b = ball.kind;
-          if (!ball.hitDone) { ball.hitDone = true; if (b === 'goal' || b === 'sumi') { net = 1; nx = ball.ex; ny = ball.ey; fb.dasu(ball.ex, ball.ey, b === 'sumi' ? 30 : 16); } else if (b === 'save') flash = 1; }
+          if (!ball.hitDone) { ball.hitDone = true; kaoK = b === 'goal' || b === 'sumi' ? 'naki' : 'doya'; if (b === 'goal' || b === 'sumi') { net = 1; nx = ball.ex; ny = ball.ey; fb.dasu(ball.ex, ball.ey, b === 'sumi' ? 30 : 16); } else if (b === 'save') flash = 1; }
           if (b === 'goal' || b === 'sumi') { bx = ball.ex + (w / 2 - ball.ex) * 0.2 * q; by = ball.ey + q * q * (G.b - h * 0.05 - ball.ey); bs = 0.45 - 0.05 * q; }
           else if (b === 'save') { bx = ball.ex + ball.dir * 70 * q; by = ball.ey - Math.sin(q * Math.PI) * 40 + q * q * (G.b + 50 - ball.ey); bs = 0.45 + 0.12 * q; }
           else { bx = ball.ex + (ball.ex - w / 2) * 0.3 * q; by = ball.ey - q * h * 0.07; bs = 0.45 - 0.15 * q; alpha = 1 - q * 0.8; }
@@ -104,7 +123,7 @@
       }
       if (dan === 'kamae' || dan === 'tobu' || dan === 'kotoba') {
         if (dan === 'kotoba' && ball) {   } else {
-          g.globalAlpha = alpha; KIT.maru(g, bx, Math.min(h * 0.9, by + r0 * bs * 0.9), r0 * bs * 0.9, 'rgba(20,50,20,.25)', r0 * bs * 0.25); tama(g, bx, by, r0 * bs, rot); g.globalAlpha = 1; }
+          g.globalAlpha = alpha; KIT.maru(g, bx, Math.min(h * 0.9, by + r0 * bs * 0.9), r0 * bs * 0.9, 'rgba(20,50,20,.25)', r0 * bs * 0.25); if (ob) omakeTama(g, ob.e, bx, by, r0 * bs * 1.25, rot); else tama(g, bx, by, r0 * bs, rot); g.globalAlpha = 1; }
       }
       if (dan !== 'owari') for (ii = 0; ii < N; ii++) { var cx = 30, cy = h * 0.64 + ii * 32; KIT.maru(g, cx, cy, 13, 'rgba(20,31,61,.78)'); if (ii < kekka.length) KIT.ji(g, kekka[ii] ? '○' : '×', cx, cy + 1, 17, kekka[ii] ? '#f2d58a' : '#e9a0a8'); else if (ii === n) KIT.maru(g, cx, cy, 5, '#f7efdd'); }
       if (dan === 'kotoba') {
@@ -118,7 +137,7 @@
     S.on('down', function (p) { nageru(p.x, p.y); });
     S.sute(function () { sute(); });
     S.test = {
-      dan: function () { return dan; }, n: function () { return n; }, atari: function () { return atari; },
+      omake: function (i) { okuri = i; }, dan: function () { return dan; }, n: function () { return n; }, atari: function () { return atari; },
       nageru: function (tx, ty) { var w = S.w, h = S.h, G = geo(w, h); if (tx == null) { var bxn = bpos(w, h); tx = bxn < w / 2 ? G.x1 - 40 : G.x0 + 40; ty = G.t + (G.b - G.t) * 0.3; } nageru(tx, ty); },
       board: function () { return bpos(S.w, S.h); }
     };

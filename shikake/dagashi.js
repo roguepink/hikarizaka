@@ -50,9 +50,18 @@
     g.strokeStyle = '#a24a3a'; g.lineWidth = 2.8 * s; g.beginPath(); g.arc(cx, ph + 10 * s, (warai ? 11 : 8) * s, 0.2, 2.9); g.stroke();
     for (var d = -1; d <= 1; d += 2) { g.strokeStyle = '#b9778a'; g.lineWidth = 22 * s; g.lineCap = 'round'; g.beginPath(); g.moveTo(cx + d * 52 * s, ph + 40 * s); g.quadraticCurveTo(cx + d * 62 * s, ph + 100 * s, cx + d * 36 * s, by + 4 * s); g.stroke(); KIT.maru(g, cx + d * 34 * s, by + 4 * s, 12 * s, skin, 10 * s); }
   }
+  function neko(g, x, y, s, t) {
+    var d, a = Math.sin(t * 2.2) * 0.12; g.save(); g.translate(x, y); g.rotate(a); g.scale(s, s); g.lineCap = 'round';
+    g.strokeStyle = '#e8a04c'; g.lineWidth = 9; g.beginPath(); g.moveTo(14, 104); g.quadraticCurveTo(40 + Math.sin(t * 5) * 8, 112, 38 + Math.sin(t * 5) * 10, 84); g.stroke();
+    KIT.maru(g, 0, 78, 22, '#e8a04c', 34); KIT.maru(g, 0, 84, 13, '#fff4de', 24); KIT.maru(g, -11, 110, 8, '#fff4de', 6); KIT.maru(g, 11, 110, 8, '#fff4de', 6);
+    for (d = -1; d <= 1; d += 2) { g.strokeStyle = '#e8a04c'; g.lineWidth = 11; g.beginPath(); g.moveTo(d * 16, 62); g.quadraticCurveTo(d * 40, 34, d * 9, 4); g.stroke(); KIT.maru(g, d * 8, 2, 7.5, '#fff4de'); g.fillStyle = '#e8a04c'; g.beginPath(); g.moveTo(d * 30, 28); g.lineTo(d * 29, 2); g.lineTo(d * 9, 15); g.closePath(); g.fill(); }
+    KIT.maru(g, 0, 36, 31, '#f0ad5c', 26); g.strokeStyle = '#c47a2c'; g.lineWidth = 3; for (d = -1; d <= 1; d++) { g.beginPath(); g.moveTo(d * 7, 12); g.lineTo(d * 6, 20); g.stroke(); } KIT.maru(g, 0, 46, 14, '#fff4de', 9);
+    for (d = -1; d <= 1; d += 2) { KIT.maru(g, d * 13, 33, 6.4, '#fff'); KIT.maru(g, d * 13, 33, 3.6, '#2b2320'); KIT.maru(g, d * 22, 43, 5, 'rgba(240,120,110,.5)', 3.6); }
+    KIT.maru(g, 0, 41, 3, '#c25a4a', 2.2); g.strokeStyle = '#5a3420'; g.lineWidth = 2; g.beginPath(); g.arc(-3, 45, 3, 0.2, 2.9); g.stroke(); g.beginPath(); g.arc(3, 45, 3, 0.2, 2.9); g.stroke(); g.restore();
+  }
   HZ.asobiMono.dagashi = function (C) {
     var K = (C.D || {})['商店街_だがし'] || {}, P = K['品'] || [], V = K['ひとこと'] || {}, S = KIT.hiraku({ dai: K['題'] || '30円で お買いもの', tojita: C.tojita }), fb = KIT.fubuki();
-    var dan = 'kau', B = [], pop = {}, kaiT = 0, hit = false, prize = null, kekka = '', shown = false;
+    var dan = 'kau', B = [], pop = {}, kaiT = 0, hit = false, prize = null, kekka = '', shown = false, kuji = 'suka', okuri = null;
     var wa = KIT.washi('#f6ecd6'), pat = null;
     function sum() { var s = 0, i; for (i = 0; i < B.length; i++) s += P[B[i]].y; return s; }
     function inB(i) { return B.indexOf(i) >= 0; }
@@ -76,8 +85,9 @@
     function kaikei() {
       var tot = sum(); if (dan !== 'kau' || !B.length) return;
       dan = 'himo'; kaiT = 0; shown = false; C.sumi();
-      hit = Math.random() < 0.4; prize = hit ? KIT.erabu(K['あたり'] || [{ e: 'ramune', 文: 'あたり!' }]) : null;
-      kekka = hit ? prize['文'] : KIT.erabu(K['はずれ'] || ['スカ!']);
+      var rn = Math.random(); kuji = okuri || (rn < 0.3 ? 'atari' : rn < 0.55 ? 'toku' : rn < 0.8 ? 'neko' : 'suka'); hit = kuji === 'atari' || kuji === 'toku';
+      prize = hit ? KIT.erabu(K[kuji === 'toku' ? 'とくだい' : 'あたり'] || [{ e: 'ramune', 文: 'あたり!' }]) : null;
+      kekka = hit ? prize['文'] : KIT.erabu(K[kuji === 'neko' ? 'ねこ' : 'はずれ'] || ['スカ!']);
       var n = 30 - tot; S.iu(n === 0 ? (K['ぴったり'] || 'ぴったり!') : KIT.erabu(K['のこり'] || ['{n}円 のこった']).replace('{n}', String(n)));
       if (n === 0) fb.dasu(S.w / 2, S.h * 0.4, 46);
       S.botan([]);
@@ -141,7 +151,11 @@
       var sp = Math.min(70, (w - 40) / Math.max(1, n)), x0 = w / 2 - sp * (n - 1) / 2;
       for (i = 0; i < n; i++) { var a = KIT.ease((kaiT - i * 0.08) / 0.4); g.save(); g.translate(x0 + i * sp, cy + 58 - (1 - a) * 40); g.scale(0.95, 0.95); g.globalAlpha = a; oka(g, P[B[i]].e); g.restore(); }
       var u2 = KIT.ease((kaiT - 1.3) / 0.5);
-      if (u2 > 0) {
+      if (u2 > 0 && kuji === 'neko') neko(g, sx - w * 0.02, ey + 14, Math.min(1.25, w / 330) * (0.5 + 0.5 * u2), t);
+      else if (u2 > 0 && kuji === 'toku') {
+        var ks = Math.min(5.6, w / 66), b3 = KIT.ease((kaiT - 1.3) / 0.7), pu = 1 + Math.sin(Math.min(1, Math.max(0, kaiT - 2) / 0.5) * Math.PI * 3) * 0.05 * (kaiT < 2.5 ? 1 : 0);
+        g.save(); g.translate(sx + (w / 2 - sx) * b3, ey + (h * 0.47 - ey) * b3); g.rotate(Math.sin(t * 2) * 0.05); g.scale(ks * b3 * pu, ks * b3 * pu); KIT.maru(g, 0, 0, 29, 'rgba(214,120,60,.30)'); oka(g, prize['e']); g.restore();
+      } else if (u2 > 0) {
         g.save(); g.translate(sx, ey + 70 + (1 - u2) * -10); g.scale(0.4 + u2 * 0.9, 0.4 + u2 * 0.9); g.globalAlpha = u2;
         if (hit) { KIT.maru(g, 0, 0, 38, 'rgba(242,213,138,.55)'); oka(g, prize['e']); } else { g.rotate(-0.12); rr(g, -26, -17, 52, 34, 4, '#fff8ea'); g.strokeStyle = '#22335c'; g.lineWidth = 2; KIT.kaku(g, -26, -17, 52, 34, 4); g.stroke(); KIT.ji(g, 'スカ', 0, 1, 22, IRO.kon, { f: KIT.MIN, w: '900' }); }
         g.restore();
@@ -159,7 +173,7 @@
     });
     S.test = {
       dan: function () { return dan; }, kazu: function () { return P.length; }, ireru: function (i) { toggle(i); return sum(); }, goukei: function () { return sum(); },
-      kaikei: kaikei, kaeri: function () { return { B: B.slice(), hit: hit, kekka: kekka }; },
+      kaikei: kaikei, kuji: function (k) { okuri = k; }, kaeri: function () { return { B: B.slice(), hit: hit, kekka: kekka }; },
       seikou: function () { hajime(); toggle(0); toggle(1); toggle(5); kaikei(); for (var i = 0; i < 260; i++) S._loop1(1 / 60); return dan; },
       zenbu: function () { return S.test.seikou(); }
     };

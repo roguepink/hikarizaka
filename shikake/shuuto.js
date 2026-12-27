@@ -2,13 +2,22 @@
   'use strict';
   var HZ = window.HZ, KIT = HZ.asobiKit; HZ.asobiMono = HZ.asobiMono || {};
   function el(tag, par, txt, css) { var e = document.createElement(tag); if (txt != null) e.textContent = txt; if (css) e.style.cssText = css; if (par) par.appendChild(e); return e; }
+  function omakeTama(g, k, x, y, r, rot) {
+    var i; g.save(); g.translate(x, y); g.rotate(rot); g.beginPath(); g.arc(0, 0, r, 0, 6.2832); g.clip();
+    if (k === 'temari') { g.fillStyle = '#c8321f'; g.fillRect(-r, -r, r * 2, r * 2); ['#f4c84a', '#fdf6e4', '#3f7fb8'].forEach(function (c, j) { g.strokeStyle = c; g.lineWidth = r * 0.09; for (i = 0; i < 4; i++) { g.save(); g.rotate(i * 0.7854 + j * 0.2618); g.beginPath(); g.ellipse(0, 0, r * 1.02, r * (0.34 + j * 0.1), 0, 0, 6.2832); g.stroke(); g.restore(); } }); KIT.maru(g, 0, 0, r * 0.2, '#f4c84a'); }
+    else if (k === 'kin') { g.fillStyle = '#e9b52c'; g.fillRect(-r, -r, r * 2, r * 2); g.fillStyle = '#fff3b8'; g.beginPath(); for (i = 0; i < 10; i++) { var q = i % 2 ? r * 0.28 : r * 0.64, a = i * 0.62832 - 1.5708; if (i) g.lineTo(Math.cos(a) * q, Math.sin(a) * q); else g.moveTo(0, -q); } g.closePath(); g.fill(); }
+    else if (k === 'chikyuu') { g.fillStyle = '#3d8fd0'; g.fillRect(-r, -r, r * 2, r * 2); g.fillStyle = '#5fb35a'; [[-0.4, -0.3, 0.42, 0.3], [-0.2, 0.42, 0.24, 0.36], [0.5, 0.0, 0.34, 0.46], [0.3, -0.66, 0.4, 0.16]].forEach(function (q) { g.beginPath(); g.ellipse(q[0] * r, q[1] * r, q[2] * r, q[3] * r, 0.4, 0, 6.2832); g.fill(); }); g.fillStyle = 'rgba(255,255,255,.85)'; KIT.kaku(g, -r * 0.7, -r * 0.1, r * 0.8, r * 0.13, r * 0.06); g.fill(); KIT.kaku(g, -r * 0.1, r * 0.3, r * 0.8, r * 0.13, r * 0.06); g.fill(); }
+    else if (k === 'niko') { g.fillStyle = '#ffd23e'; g.fillRect(-r, -r, r * 2, r * 2); for (i = -1; i <= 1; i += 2) { KIT.maru(g, i * r * 0.33, -r * 0.2, r * 0.1, '#4a2f10', r * 0.17); KIT.maru(g, i * r * 0.58, r * 0.14, r * 0.15, 'rgba(240,120,80,.5)', r * 0.1); } g.fillStyle = '#a23a22'; g.beginPath(); g.arc(0, r * 0.14, r * 0.42, 0, Math.PI); g.closePath(); g.fill(); }
+    else { ['#e2453a', '#fdfbf2', '#f4b72e', '#fdfbf2', '#3f8fd4', '#fdfbf2'].forEach(function (c, j) { g.fillStyle = c; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, r, j * 1.0472, (j + 1) * 1.0472); g.closePath(); g.fill(); }); KIT.maru(g, 0, 0, r * 0.2, '#fdfbf2'); }
+    g.restore(); var gr = g.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,.5)'); gr.addColorStop(0.5, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(50,30,30,.32)'); KIT.maru(g, x, y, r, gr);
+  }
   HZ.asobiMono.shuuto = function (C) {
     var Q = C.D['シュート'] || {}, N = Q['本数'] || 5, K = Q['ことば'] || {}, S = KIT.hiraku({ dai: Q['題'] || 'フリースロー', tojita: C.tojita });
-    var dan = '', n = 0, atari = 0, kekka = [], u = 0, ud = 1, ball = null, net = 0, fb = KIT.fubuki(), k = null, moji = '', mt = 0, MID = 0.72, saikou = C.oboe('shuuto') || 0;
+    var dan = '', n = 0, atari = 0, kekka = [], u = 0, ud = 1, ball = null, net = 0, fb = KIT.fubuki(), k = null, moji = '', mt = 0, MID = 0.72, saikou = C.oboe('shuuto') || 0, OB = Q['おたのしみ'] || [], ob = null, okuri = -1;
     function haba() { return Math.max(0.05, 0.085 - n * 0.006); }
     function hayasa() { return 0.95 + n * 0.16; }
     function sute() { if (k && k.parentNode) k.parentNode.removeChild(k); k = null; }
-    function kamae() { dan = 'kamae'; ball = null; u = Math.random() * 0.3; ud = 1; S.iu(Q['せつめい'] || 'みどりの所で トン'); S.botan([{ t: '🏀 なげる', f: function () { nageru(); }, omo: true, id: 'shNageru' }]); }
+    function kamae() { dan = 'kamae'; ball = null; u = Math.random() * 0.3; ud = 1; ob = n === N - 1 && OB.length ? OB[okuri >= 0 ? okuri : Math.floor(Math.random() * OB.length)] : null; S.iu(ob ? ob['文'] : Q['せつめい'] || 'みどりの所で トン'); S.botan([{ t: '🏀 なげる', f: function () { nageru(); }, omo: true, id: 'shNageru' }]); }
     function hajime() { sute(); n = 0; atari = 0; kekka = []; kamae(); }
     function nageru(v) {
       if (dan !== 'kamae') return; if (v != null) u = v; var d = u - MID, a = Math.abs(d), h = haba(), kind = a <= h ? 'swish' : a <= h * 2 ? 'rimin' : a <= h * 3.4 ? 'rimout' : d < 0 ? 'mijikai' : 'nagai';
@@ -27,6 +36,7 @@
       S.botan([{ t: 'もう一度', f: hajime, id: 'shMou' }, { t: 'とじる', f: function () { S.tojiru(); }, omo: true, id: 'shToji' }]);
     }
     function tama(g, x, y, r, rot) {
+      if (ob) { omakeTama(g, ob.e, x, y, r, rot); return; }
       KIT.maru(g, x, y, r, '#d2702a'); var gr = g.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r); gr.addColorStop(0, 'rgba(255,214,150,.75)'); gr.addColorStop(0.6, 'rgba(255,170,90,0)'); gr.addColorStop(1, 'rgba(90,40,10,.35)'); KIT.maru(g, x, y, r, gr);
       g.save(); g.translate(x, y); g.rotate(rot); g.strokeStyle = '#4a2a14'; g.lineWidth = Math.max(1, r * 0.06); g.beginPath(); g.moveTo(-r, 0); g.lineTo(r, 0); g.moveTo(0, -r); g.lineTo(0, r); g.stroke();
       g.beginPath(); g.arc(-r * 1.25, 0, r * 0.95, -0.82, 0.82); g.stroke(); g.beginPath(); g.arc(r * 1.25, 0, r * 0.95, Math.PI - 0.82, Math.PI + 0.82); g.stroke(); g.restore();
@@ -85,7 +95,7 @@
       fb.kaku(g, dt);
     });
     S.on('down', function () { nageru(); });
-    S.test = { dan: function () { return dan; }, nageru: function (v) { nageru(v == null ? MID : v); }, atari: function () { return atari; }, n: function () { return n; } };
+    S.test = { dan: function () { return dan; }, nageru: function (v) { nageru(v == null ? MID : v); }, atari: function () { return atari; }, omake: function (i) { okuri = i; }, n: function () { return n; } };
     hajime();
   };
 })();

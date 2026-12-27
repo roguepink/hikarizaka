@@ -3,8 +3,17 @@
   var HZ = window.HZ, KIT = HZ.asobiKit; HZ.asobiMono = HZ.asobiMono || {};
   var IRO = KIT.IRO, ji = KIT.ji, maru = KIT.maru, kaku = KIT.kaku, ease = KIT.ease, cl = KIT.cl;
   function lerp(a, b, t) { return a + (b - a) * t; }
-  function kippuE(g, cx, cy, w, hatsu, eki, ryo, kiri) {
-    var h = w * 0.52, s = w / 240, r = 5 * s, nx = w * 0.16, nw = w * 0.07 * kiri, nd = h * 0.2 * kiri, x0 = -w / 2, y0 = -h / 2;
+  function katachi(g, k, x, y, r) {
+    var i, a, q; g.beginPath();
+    if (k === 'sakana') { g.moveTo(x - r, y); g.quadraticCurveTo(x - r * 0.2, y - r * 0.95, x + r * 0.45, y - r * 0.05); g.lineTo(x + r, y - r * 0.62); g.lineTo(x + r, y + r * 0.62); g.lineTo(x + r * 0.45, y + r * 0.05); g.quadraticCurveTo(x - r * 0.2, y + r * 0.95, x - r, y); }
+    else if (k === 'heart') { g.moveTo(x, y + r * 0.95); g.bezierCurveTo(x - r * 1.6, y - r * 0.1, x - r * 0.8, y - r * 1.25, x, y - r * 0.4); g.bezierCurveTo(x + r * 0.8, y - r * 1.25, x + r * 1.6, y - r * 0.1, x, y + r * 0.95); }
+    else if (k === 'yama') { g.moveTo(x - r, y + r * 0.8); g.lineTo(x - r * 0.25, y - r * 0.85); g.lineTo(x + r * 0.15, y - r * 0.05); g.lineTo(x + r * 0.45, y - r * 0.5); g.lineTo(x + r, y + r * 0.8); }
+    else if (k === 'hana') { for (i = 0; i <= 40; i++) { a = i / 40 * 6.2832; q = r * (0.68 + 0.34 * Math.abs(Math.cos(a * 2.5))); if (i) g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); else g.moveTo(x + q, y); } }
+    else { for (i = 0; i < 10; i++) { a = -Math.PI / 2 + i * Math.PI / 5; q = i % 2 ? r * 0.46 : r; if (i) g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); else g.moveTo(x, y - q); } }
+    g.closePath();
+  }
+  function kippuE(g, cx, cy, w, hatsu, eki, ryo, kiri, kata) {
+    var h = w * 0.52, s = w / 240, r = 5 * s, nx = w * 0.16, nw = 0, nd = 0, x0 = -w / 2, y0 = -h / 2;
     g.save(); g.translate(cx, cy);
     function path() {
       g.beginPath(); g.moveTo(x0 + r, y0);
@@ -23,6 +32,7 @@
     g.strokeStyle = 'rgba(163,40,28,.55)'; g.lineWidth = 1.4 * s; g.strokeRect(x0 + 6 * s, y0 + h * 0.27, w - 12 * s, h * 0.67);
     g.restore();
     g.strokeStyle = 'rgba(120,80,50,.55)'; g.lineWidth = 1.2; path(); g.stroke();
+    if (kiri > 0) { katachi(g, kata, w * 0.36, y0 + h * 0.8, w * 0.075 * kiri); g.fillStyle = '#7a5233'; g.fill(); g.strokeStyle = 'rgba(70,40,20,.6)'; g.lineWidth = 1.5; g.stroke(); }
     g.restore();
   }
   function hasamiE(g, x, y, ang, open, len) {
@@ -109,9 +119,9 @@
       for (i = 0; i < 6; i++) { g.beginPath(); g.moveTo(0, cY + topH + 30 + i * 30); g.lineTo(w, cY + topH + 30 + i * 30); g.stroke(); }
       g.fillStyle = '#5a3a24'; kaku(g, w * 0.04, 128, 112, 36, 8); g.fill(); g.strokeStyle = IRO.kin; g.lineWidth = 2; g.stroke(); ji(g, '改札口', w * 0.04 + 56, 146, 20, '#fff2cf', { f: KIT.MIN });
       var tw = Math.min(250, w - 60), th = tw * 0.52, tx = w / 2, ty = cY + topH * 0.5 + 30, slide = ease((st - 0.1) / 0.7), tyy = lerp(h + th, ty, slide);
-      var nPx = tx + tw * 0.16, nPy = ty - th / 2, appr = ease((st - 0.9) / 0.5) * (1 - ease((st - 2.5) / 0.5)), open = st < 1.5 ? 0 : st < 1.85 ? ease((st - 1.5) / 0.35) : st < 2.0 ? 1 - ease((st - 1.85) / 0.15) : 0;
+      var nPx = tx + tw * 0.36, nPy = ty - th / 2 + th * 0.8, KT = EKI[sel]['形'] || 'hoshi', appr = ease((st - 0.9) / 0.5) * (1 - ease((st - 2.5) / 0.5)), open = st < 1.5 ? 0 : st < 1.85 ? ease((st - 1.5) / 0.35) : st < 2.0 ? 1 - ease((st - 1.85) / 0.15) : 0;
       if (dan === 'owari') { appr = 0; open = 0; }
-      if (dan === 'kiru' && st >= 2.0 && !kitta) { kitta = true; pops.push({ s: 'パチン!', x: w * 0.7, y: nPy - 40, t: 0 }); fb.dasu(nPx, nPy, 22); C.sumi(); S.iu(D['駅員'] || 'いってらっしゃい!'); }
+      if (dan === 'kiru' && st >= 2.0 && !kitta) { kitta = true; pops.push({ s: 'パチン!', x: w * 0.7, y: nPy - th * 1.0, t: 0 }); fb.dasu(nPx, nPy, 22); C.sumi(); S.iu(EKI[sel]['切り口'] || D['駅員'] || 'いってらっしゃい!'); }
       if (kitta) kiri = ease((st - 2.0) / 0.12);
       if (dan === 'kiru' && st > 3.1) setDan('owari', D['駅員'] || 'いってらっしゃい!');
       var off = (1 - appr) * 90, hS = [nPx - 62 - 12 - off, nPy - 26 - 6 - off * 0.5], hT = [sx + 70, cY - 8], bobo = Math.sin(S.t * 1.8) * 1.5;
@@ -123,7 +133,8 @@
       g.fillStyle = '#d8a740'; g.fillRect(w * 0.04, cY + topH, w * 0.92, 5);
       g.fillStyle = '#6a4529'; g.fillRect(w * 0.05, cY + topH + 5, w * 0.9, h); g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(w * 0.05, cY + topH + 5, w * 0.9, 8);
       g.strokeStyle = 'rgba(40,20,10,.3)'; g.lineWidth = 1.5; for (i = 1; i < 5; i++) { g.beginPath(); g.moveTo(w * (0.05 + i * 0.18), cY + topH + 5); g.lineTo(w * (0.05 + i * 0.18), h); g.stroke(); }
-      kippuE(g, tx, tyy, tw, HATSU, EKI[sel]['名'], EKI[sel]['運賃'], kiri);
+      kippuE(g, tx, tyy, tw, HATSU, EKI[sel]['名'], EKI[sel]['運賃'], kiri, KT);
+      if (kitta) { var q = cl((st - 2.0) / 1.0, 0, 1), kq = dan === 'owari' ? 1 : q; g.save(); g.globalAlpha = dan === 'owari' ? Math.max(0, 1 - (st - 0.6) / 0.5) : 1; g.translate(lerp(nPx, w * 0.26, ease(kq)), lerp(nPy, cY - 30, ease(kq)) - Math.sin(kq * Math.PI) * 70); g.rotate(kq * 6.2832); katachi(g, KT, 0, 0, lerp(tw * 0.075, 44, ease(kq * 1.6))); g.shadowColor = 'rgba(60,30,10,.4)'; g.shadowBlur = 10; g.fillStyle = '#f8ecdd'; g.fill(); g.shadowBlur = 0; g.strokeStyle = '#c9523f'; g.lineWidth = 4; g.stroke(); g.restore(); }
       if (dan === 'owari') {
         var by = ty + th / 2 + 30; g.fillStyle = 'rgba(251,246,234,.96)'; kaku(g, 16, by - 20, w - 32, 40, 14); g.fill(); g.strokeStyle = IRO.kin; g.lineWidth = 2; g.stroke();
         ji(g, EKI[sel]['ひとこと'] || '', w / 2, by, 17, IRO.sumi, { haba: w - 52 });
