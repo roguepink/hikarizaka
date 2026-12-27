@@ -31,11 +31,13 @@
       g.fillStyle = '#2f8a4c'; g.beginPath(); var px = -64, py = -38, pw = 128, ph = 76; g.moveTo(px, py); for (i = 0; i < 9; i++) g.arc(px + (i + 0.5) * pw / 9, py, pw / 18, Math.PI, 0, false); g.lineTo(px + pw, py + ph); for (i = 8; i >= 0; i--) g.arc(px + (i + 0.5) * pw / 9, py + ph, pw / 18, 0, Math.PI, false); g.closePath(); g.fill();
       var gk = g.createLinearGradient(0, py, 0, py + ph); gk.addColorStop(0, '#5fc77d'); gk.addColorStop(1, '#2f8a4c'); g.fillStyle = gk; kaku(g, px + 6, py + 6, pw - 12, ph - 12, 6); g.fill(); g.strokeStyle = '#fffbe8'; g.lineWidth = 2.5; g.stroke();
       KIT.ume(g, -40, 0, 14, '#f7d774'); ji(g, 'お買いもの券', 12, -10, 17, '#fffbe8', { haba: 80 }); ji(g, '商店街', 12, 14, 17, '#fffbe8', { haba: 80 });
-    } else if (k === 'onsen') {
-      var go = g.createLinearGradient(-72, -42, 72, 42); go.addColorStop(0, '#ffe9a0'); go.addColorStop(0.5, '#e9b83c'); go.addColorStop(1, '#c78f12'); g.fillStyle = go; kaku(g, -72, -44, 144, 88, 10); g.fill(); g.strokeStyle = '#8a5a08'; g.lineWidth = 2.5; g.stroke(); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.5; kaku(g, -66, -38, 132, 76, 7); g.stroke();
-      g.fillStyle = '#6fc3d8'; g.beginPath(); g.ellipse(-34, 18, 26, 9, 0, 0, 6.2832); g.fill(); g.strokeStyle = '#7a5534'; g.lineWidth = 3; g.beginPath(); g.ellipse(-34, 18, 26, 9, 0, 0, 6.2832); g.stroke();
-      g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 3; g.lineCap = 'round'; for (i = 0; i < 3; i++) { g.beginPath(); var sx = -46 + i * 12, sw = Math.sin(t * 2 + i); g.moveTo(sx, 8); g.bezierCurveTo(sx + 6 + sw * 3, -2, sx - 6 - sw * 3, -10, sx + sw * 4, -22); g.stroke(); }
-      ji(g, 'おんせん', 26, -14, 22, '#5a3408', { f: KIT.MIN, haba: 74 }); ji(g, '一泊', 26, 18, 26, '#a3281c', { f: KIT.MIN });
+    } else if (k === 'onsen' || k === 'fukuro') {
+      var go = g.createLinearGradient(-72, -42, 72, 42); go.addColorStop(0, '#ffe9a0'); go.addColorStop(0.5, '#e9b83c'); go.addColorStop(1, '#c78f12'); g.fillStyle = go; kaku(g, -72, -44, 144, 88, 10); g.fill(); g.strokeStyle = '#8a5a08'; g.lineWidth = 2.5; g.stroke();
+      g.fillStyle = '#c23a2a'; g.beginPath(); g.moveTo(-54, -8); g.quadraticCurveTo(-62, 30, -50, 32); g.lineTo(-16, 32); g.quadraticCurveTo(-4, 30, -12, -8); g.closePath(); g.fill(); g.strokeStyle = '#7a1c12'; g.lineWidth = 2; g.stroke();
+      g.fillStyle = '#c23a2a'; g.beginPath(); g.moveTo(-50, -10); g.lineTo(-56, -26); g.lineTo(-33, -18); g.lineTo(-10, -26); g.lineTo(-16, -10); g.closePath(); g.fill(); g.stroke();
+      g.strokeStyle = '#f7d774'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(-51, -9); g.lineTo(-15, -9); g.stroke();
+      maru(g, -33, 13, 11, '#fff8ea'); ji(g, '福', -33, 14, 15, '#c23a2a', { f: KIT.MIN });
+      ji(g, 'おたのしみ', 30, -12, 17, '#5a3408', { f: KIT.MIN, haba: 70 }); ji(g, '袋', 30, 16, 26, '#a3281c', { f: KIT.MIN });
     }
     g.restore();
   }
@@ -89,7 +91,7 @@
         var t = el('div', r, '', 'flex:1;line-height:1.35;font-size:17px;font-weight:700'); el('div', t, q['色'] + 'の 玉:' + q['品']);
         if (q['特賞']) el('div', t, 'とくべつ! ごくまれに 出ます', 'font-size:15px;color:#a3281c;font-weight:600');
       });
-      el('div', naka, (D['はり紙'] || 'ひとり 3回まで') + '(きょうは あと ' + nokori() + '回)', 'color:#5d4c40;font-size:16px;flex:none');
+      el('div', naka, (D['はり紙'] || 'ひとり 3回まで') + '(きょうは あと ' + nokori() + '回)', 'color:#5d4c40;font-size:16px;flex:none'); if (D['ことわり']) el('div', naka, D['ことわり'], 'color:#5d4c40;font-size:14px;flex:none');
       S.botan([{ t: 'もどる', f: function () { if (naka && naka.parentNode) naka.parentNode.removeChild(naka); naka = null; botan(); }, omo: true, id: 'fukuShinaToji' }]);
     }
     function lay(w, h) { var R = cl(Math.min((w - 96) / 2.4, (h - 96 - 124 - 58 - 40 - 110) / 2.1), 66, 150), cy = 124 + 58 + R + 40; return { R: R, cx: R + 22, cy: cy, tY: cy + R * 1.1 }; }
@@ -131,7 +133,7 @@
       g.fillStyle = '#7a5534'; g.fillRect(8, 164, 10, tY - 164); g.fillRect(w - 18, 164, 10, tY - 164);
       g.fillStyle = '#8e2318'; g.fillRect(0, tY + 10, w, h - tY); g.fillStyle = '#fbf6ea'; for (i = 0; i < 6; i++) g.fillRect(i * w / 5 - 16, tY + 14, 20, h - tY); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, tY + 10, w, 12);
       var gt = g.createLinearGradient(0, tY - 6, 0, tY + 14); gt.addColorStop(0, '#b98a58'); gt.addColorStop(1, '#8a5f36'); g.fillStyle = gt; g.fillRect(0, tY - 6, w, 20);
-      var py = tY + 40, rock = Math.sin(t * 1.4) * 0.02; g.save(); g.translate(w * 0.5, py); g.rotate(rock); g.fillStyle = '#fffdf3'; g.shadowColor = 'rgba(40,10,5,.4)'; g.shadowBlur = 8; g.fillRect(-92, 0, 184, 78); g.restore(); g.save(); g.translate(w * 0.5, py); g.rotate(rock); g.strokeStyle = IRO.shu; g.lineWidth = 2.5; g.strokeRect(-86, 5, 172, 68); ji(g, D['はり紙'] || 'ひとり 3回まで', 0, 40, 30, IRO.shu, { f: KIT.MIN, haba: 156 }); maru(g, 0, 2, 4, '#c23a2a'); g.restore();
+      var py = tY + 40, rock = Math.sin(t * 1.4) * 0.02; g.save(); g.translate(w * 0.5, py); g.rotate(rock); g.fillStyle = '#fffdf3'; g.shadowColor = 'rgba(40,10,5,.4)'; g.shadowBlur = 8; g.fillRect(-92, 0, 184, 78); g.restore(); g.save(); g.translate(w * 0.5, py); g.rotate(rock); g.strokeStyle = IRO.shu; g.lineWidth = 2.5; g.strokeRect(-86, 5, 172, 68); ji(g, D['はり紙'] || 'ひとり 3回まで', 0, D['ことわり'] ? 30 : 40, D['ことわり'] ? 26 : 30, IRO.shu, { f: KIT.MIN, haba: 156 }); if (D['ことわり']) { ji(g, 'あそびの 福引きです', 0, 53, 12.5, '#5d4c40', { haba: 160 }); ji(g, '(品物は もらえません)', 0, 66, 11.5, '#5d4c40', { haba: 160 }); } maru(g, 0, 2, 4, '#c23a2a'); g.restore();
       g.fillStyle = '#7a5534'; g.beginPath(); g.moveTo(cx - R * 0.75, tY - 6); g.lineTo(cx - R * 0.5, cy + R * 0.82); g.lineTo(cx - R * 0.1, cy + R * 0.82); g.lineTo(cx - R * 0.1, tY - 6); g.closePath(); g.fill(); g.beginPath(); g.moveTo(cx + R * 0.9, tY - 6); g.lineTo(cx + R * 0.7, cy + R * 0.7); g.lineTo(cx + R * 0.3, cy + R * 0.7); g.lineTo(cx + R * 0.3, tY - 6); g.closePath(); g.fill();
       if (dan === 'mawasu') {
         if (auto > 0) { auto -= dt; var sp = 8 * Math.min(1, (2.0 - auto) / 0.3) * Math.min(1, auto / 0.4 + 0.25); th += sp * dt; spun += sp * dt; }
