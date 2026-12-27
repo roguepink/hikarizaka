@@ -1060,7 +1060,8 @@
     });
   }
   window.HZ_API = {
-    butai: function () { return { scene: scene, camera: camera, jikan: function () { return nowTime; }, naka: function () { return !!okunaiNow; }, hosokasa: function () { return renderer.domElement.height; }, kaku: function () { dirty = true; } }; },
+    butai: function () { return { scene: scene, camera: camera, jikan: function () { return nowTime; }, naka: function () { return !!okunaiNow; }, hosokasa: function () { return renderer.domElement.height; }, kaku: function () { dirty = true; }, hint: showHint,
+      tomeru: function (on2) { TOMARU = !!on2; if (on2) HZ.aruku.stop(); else { lastT = 0; if (view === 'walk') HZ.aruku.start(); dirty = true; } } }; },
     karusa: function () { return { saikomaka: renderer.getPixelRatio(), dan: KM.dan }; },
     show: show,
     tenki: function (tk) { return tk ? eTenkiSet(tk) : eTenki; },
